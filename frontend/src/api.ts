@@ -1,10 +1,28 @@
 // One function per backend endpoint.
-import type { CompanySummary } from './types.ts'
+import type { Company, CompanySummary, FinancialYear } from './types.ts'
 
-export async function fetchCompanies(): Promise<CompanySummary[]> {
-  const response = await fetch('/api/companies')
+/** Thrown when the backend answers 404, for example for an unknown ticker. */
+export class NotFoundError extends Error {}
+
+async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url)
+  if (response.status === 404) {
+    throw new NotFoundError(`Not found: ${url}`)
+  }
   if (!response.ok) {
     throw new Error(`The server answered with HTTP ${response.status}`)
   }
   return response.json()
+}
+
+export function fetchCompanies(): Promise<CompanySummary[]> {
+  return getJson('/api/companies')
+}
+
+export function fetchCompany(ticker: string): Promise<Company> {
+  return getJson(`/api/companies/${encodeURIComponent(ticker)}`)
+}
+
+export function fetchFinancials(ticker: string): Promise<FinancialYear[]> {
+  return getJson(`/api/companies/${encodeURIComponent(ticker)}/financials`)
 }

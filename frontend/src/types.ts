@@ -32,10 +32,15 @@ export interface FinancialYear {
   valuationDate: string | null
 }
 
-export interface CompanySummary {
+/** GET /api/companies/{ticker} */
+export interface Company {
   ticker: string
   name: string
   sector: string
   subIndustry: string | null
+}
+
+/** One entry of GET /api/companies: the company plus all its fiscal years */
+export interface CompanySummary extends Company {
   financialYears: FinancialYear[]
 }

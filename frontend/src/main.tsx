@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import './index.css'
 import App from './App.tsx'
 import CompaniesPage from './pages/CompaniesPage.tsx'
+import CompanyPage from './pages/CompanyPage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 
 createRoot(document.getElementById('root')!).render(
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
           {/* The dashboard comes in slice 11. Until then, / opens the company list. */}
           <Route index element={<Navigate to="/companies" replace />} />
           <Route path="companies" element={<CompaniesPage />} />
+          <Route path="companies/:ticker" element={<CompanyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
