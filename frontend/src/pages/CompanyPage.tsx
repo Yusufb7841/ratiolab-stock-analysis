@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { fetchCompany, fetchFinancials, NotFoundError } from '../api.ts'
+import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import MetricsTable from '../components/MetricsTable.tsx'
-import type { Company, FinancialYear } from '../types.ts'
+import PriceChart from '../components/PriceChart.tsx'
+import type { Company, FinancialYear, PricePoint } from '../types.ts'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
 // key={ticker} makes React treat every ticker as a new component with fresh state, so nothing from the
@@ -19,6 +20,7 @@ interface CompanyDetailsProps {
 function CompanyDetails({ ticker }: CompanyDetailsProps) {
   const [company, setCompany] = useState<Company | null>(null)
   const [financialYears, setFinancialYears] = useState<FinancialYear[]>([])
+  const [prices, setPrices] = useState<PricePoint[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -26,12 +28,13 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
   useEffect(() => {
     // Ignore the answer if the page was closed before it arrived.
     let ignore = false
-    // Both requests run at the same time; the page waits for both.
-    Promise.all([fetchCompany(ticker), fetchFinancials(ticker)])
-      .then(([companyData, financialYearsData]) => {
+    // The three requests run at the same time; the page waits for all of them.
+    Promise.all([fetchCompany(ticker), fetchFinancials(ticker), fetchPrices(ticker)])
+      .then(([companyData, financialYearsData, pricesData]) => {
         if (!ignore) {
           setCompany(companyData)
           setFinancialYears(financialYearsData)
+          setPrices(pricesData)
         }
       })
       .catch((err: unknown) => {
@@ -79,6 +82,9 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
         {company.sector}
         {company.subIndustry && ` · ${company.subIndustry}`}
       </p>
+
+      <h2>Price</h2>
+      <PriceChart prices={prices} />
 
       <h2>Metrics by fiscal year</h2>
       <MetricsTable financialYears={financialYears} />
