@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
@@ -31,7 +32,10 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableP
           {companies.map((company) => (
             <tr key={company.ticker}>
               <td>
-                <strong>{company.name}</strong> <span className="ticker">{company.ticker}</span>
+                <Link to={`/companies/${company.ticker}`} className="company-link">
+                  {company.name}
+                </Link>{' '}
+                <span className="ticker">{company.ticker}</span>
               </td>
               <td className="muted">{company.sector}</td>
               {COLUMNS.map((key) => {
