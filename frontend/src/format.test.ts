@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, formatPercent, formatPrice, formatRatio } from './format.ts'
+import { formatMoney, formatMoneyAxis, formatPercent, formatPrice, formatRatio } from './format.ts'
 
 // Apple FY2015, unrounded values as they come from the API
 describe('format', () => {
@@ -7,6 +7,12 @@ describe('format', () => {
     expect(formatMoney(233_715_000_000)).toBe('$233.7B')
     expect(formatMoney(660_002_767_953)).toBe('$660.0B')
     expect(formatMoney(-10_048_000_000)).toBe('−$10.0B')
+  })
+
+  it('shows short money labels on chart axes', () => {
+    expect(formatMoneyAxis(100_000_000_000)).toBe('$100B')
+    expect(formatMoneyAxis(0)).toBe('$0')
+    expect(formatMoneyAxis(-500_000_000)).toBe('−$0.5B')
   })
 
   it('shows fractions as percent with one decimal and rounds only once', () => {

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
+import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
+import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
@@ -92,6 +94,13 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
         Fiscal years as reported by the company, so the period end differs between companies. Market cap is estimated.
         N/A: not available in the dataset.
       </p>
+
+      <h2>Financial statements</h2>
+      <div className="chart-grid">
+        {STATEMENTS.map((statement) => (
+          <FinancialChart key={statement.title} statement={statement} financialYears={financialYears} />
+        ))}
+      </div>
     </section>
   )
 }

@@ -31,8 +31,10 @@ function Chart({ option, height }: ChartProps) {
   }, [])
 
   // Draw again whenever the option changes, e.g. after a click on another time range.
+  // No animation: ECharts would otherwise morph the old chart into the new one, and the in-between
+  // shapes show values that never existed (seen as stray lines in the price chart).
   useEffect(() => {
-    chartRef.current?.setOption({ aria: { enabled: true }, ...option }, { notMerge: true })
+    chartRef.current?.setOption({ animation: false, aria: { enabled: true }, ...option }, { notMerge: true })
   }, [option])
 
   return <div ref={containerRef} style={{ height }} />
