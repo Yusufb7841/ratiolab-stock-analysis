@@ -1,7 +1,41 @@
 // Types that match the JSON returned by the backend (the DTO records).
+// Money is in whole USD, ratios are fractions (0.2285 = 22.85 %), null means N/A, dates are ISO strings.
+
+export interface FinancialYear {
+  fiscalYear: number
+  periodEnd: string
+  // statement values
+  revenue: number | null
+  netIncome: number | null
+  totalAssets: number | null
+  totalLiabilities: number | null
+  totalEquity: number | null
+  operatingCashFlow: number | null
+  // metrics
+  freeCashFlow: number | null
+  estimatedMarketCap: number | null
+  netMargin: number | null
+  roe: number | null
+  currentRatio: number | null
+  debtToEquity: number | null
+  peRatio: number | null
+  revenueGrowth: number | null
+  // calculation inputs
+  currentAssets: number | null
+  currentLiabilities: number | null
+  longTermDebt: number | null
+  shortTermDebt: number | null
+  capitalExpenditures: number | null
+  eps: number | null
+  estimatedShares: number | null
+  valuationPrice: number | null
+  valuationDate: string | null
+}
 
 export interface CompanySummary {
   ticker: string
   name: string
   sector: string
+  subIndustry: string | null
+  financialYears: FinancialYear[]
 }

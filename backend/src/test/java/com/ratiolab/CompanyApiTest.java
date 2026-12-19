@@ -1,5 +1,7 @@
 package com.ratiolab;
 
+import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,6 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(TestcontainersConfiguration.class)
 class CompanyApiTest {
 
+    private static final double DELTA = 1e-6;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -34,7 +38,35 @@ class CompanyApiTest {
                 .andExpect(jsonPath("$[0].ticker").value("AAPL"))
                 .andExpect(jsonPath("$[0].name").value("Apple Inc."))
                 .andExpect(jsonPath("$[0].sector").value("Information Technology"))
+                .andExpect(jsonPath("$[0].subIndustry").value("Computer Hardware"))
                 .andExpect(jsonPath("$[1].ticker").value("MSFT"))
                 .andExpect(jsonPath("$[1].name").value("Microsoft Corp."));
+    }
+
+    @Test
+    void returnsTheFiscalYearsWithMetricsAndInputs() throws Exception {
+        mockMvc.perform(get("/api/companies"))
+                .andExpect(status().isOk())
+                // Apple: FY2014 and FY2015 in the sample file, sorted by year
+                .andExpect(jsonPath("$[0].financialYears.length()").value(2))
+                .andExpect(jsonPath("$[0].financialYears[0].fiscalYear").value(2014))
+                .andExpect(jsonPath("$[0].financialYears[0].revenueGrowth").value(nullValue()))
+                // Apple FY2015, the values checked by hand
+                .andExpect(jsonPath("$[0].financialYears[1].fiscalYear").value(2015))
+                .andExpect(jsonPath("$[0].financialYears[1].periodEnd").value("2015-09-26"))
+                .andExpect(jsonPath("$[0].financialYears[1].revenue").value(233_715_000_000L))
+                .andExpect(jsonPath("$[0].financialYears[1].netMargin", closeTo(0.228458, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].financialYears[1].roe", closeTo(0.447355, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].financialYears[1].peRatio", closeTo(12.360991, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].financialYears[1].estimatedMarketCap").value(660_002_767_953L))
+                .andExpect(jsonPath("$[0].financialYears[1].freeCashFlow").value(70_019_000_000L))
+                .andExpect(jsonPath("$[0].financialYears[1].revenueGrowth", closeTo(0.278563, DELTA), Double.class))
+                // valuation price: Saturday 2015-09-26 -> unadjusted close on Friday 2015-09-25
+                .andExpect(jsonPath("$[0].financialYears[1].valuationDate").value("2015-09-25"))
+                .andExpect(jsonPath("$[0].financialYears[1].valuationPrice", closeTo(114.709999, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].financialYears[1].eps", closeTo(9.28, DELTA), Double.class))
+                // Microsoft: its price row has a time suffix ("2015-06-30 00:00:00")
+                .andExpect(jsonPath("$[1].financialYears.length()").value(1))
+                .andExpect(jsonPath("$[1].financialYears[0].valuationDate").value("2015-06-30"));
     }
 }

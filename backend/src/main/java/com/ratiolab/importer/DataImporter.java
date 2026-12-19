@@ -1,15 +1,17 @@
 package com.ratiolab.importer;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Set;
+import java.util.TreeMap;
 
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,10 +22,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ratiolab.config.RatioLabProperties;
 import com.ratiolab.entity.Company;
+import com.ratiolab.entity.FinancialYear;
 import com.ratiolab.repository.CompanyRepository;
+import com.ratiolab.repository.FinancialYearRepository;
 
 /**
- * Imports the Kaggle CSV files into the database once, when the application starts.
+ * Imports the dataset into the database once, when the application starts:
+ * what is imported, in which order, and which column goes into which field.
+ * Reading the CSV text is done by {@link CsvReader}, the financial rules are in {@link MetricCalculator}.
  * It only runs when the company table is empty, and the whole import is one transaction.
  */
 @Component
@@ -33,10 +39,13 @@ public class DataImporter implements ApplicationRunner {
 
     private final RatioLabProperties properties;
     private final CompanyRepository companyRepository;
+    private final FinancialYearRepository financialYearRepository;
 
-    public DataImporter(RatioLabProperties properties, CompanyRepository companyRepository) {
+    public DataImporter(RatioLabProperties properties, CompanyRepository companyRepository,
+            FinancialYearRepository financialYearRepository) {
         this.properties = properties;
         this.companyRepository = companyRepository;
+        this.financialYearRepository = financialYearRepository;
     }
 
     @Override
@@ -46,33 +55,115 @@ public class DataImporter implements ApplicationRunner {
             log.info("Data already imported, import skipped");
             return;
         }
-        List<Company> companies = importCompanies();
+        Map<String, Company> companies = importCompanies();
         log.info("Imported {} companies", companies.size());
+        List<FinancialYear> financialYears = importFinancialYears(companies);
+        log.info("Imported {} fiscal years", financialYears.size());
     }
 
-    private List<Company> importCompanies() throws IOException {
+    // ---------- companies (securities.csv) ----------
+
+    private Map<String, Company> importCompanies() throws IOException {
         Set<String> tickers = Set.copyOf(properties.tickers());
         List<Company> companies = new ArrayList<>();
-        for (CSVRecord row : readCsv("securities.csv")) {
+        CsvReader.forEachRow(dataFile("securities.csv"), row -> {
             String ticker = row.get("Ticker symbol");
             if (tickers.contains(ticker)) {
                 companies.add(new Company(ticker, row.get("Security"), row.get("GICS Sector"), row.get("GICS Sub Industry")));
             }
-        }
+        });
         if (companies.size() != tickers.size()) {
             log.warn("Found {} of {} configured tickers in securities.csv", companies.size(), tickers.size());
         }
-        return companyRepository.saveAll(companies);
+        Map<String, Company> byTicker = new HashMap<>();
+        for (Company company : companyRepository.saveAll(companies)) {
+            byTicker.put(company.getTicker(), company);
+        }
+        return byTicker;
     }
 
-    private List<CSVRecord> readCsv(String fileName) throws IOException {
-        Path file = Path.of(properties.dataDir(), fileName);
-        CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setHeader()
-                .setSkipHeaderRecord(true)
-                .get();
-        try (Reader reader = Files.newBufferedReader(file); CSVParser parser = format.parse(reader)) {
-            return parser.getRecords();
+    // ---------- fiscal years (fundamentals.csv + valuation price from prices.csv) ----------
+
+    private List<FinancialYear> importFinancialYears(Map<String, Company> companies) throws IOException {
+        Map<String, NavigableMap<LocalDate, Double>> unadjustedCloses = readCloses("prices.csv", companies.keySet());
+
+        Map<String, List<CSVRecord>> rowsByTicker = new HashMap<>();
+        CsvReader.forEachRow(dataFile("fundamentals.csv"), row -> {
+            String ticker = row.get("Ticker Symbol");
+            if (companies.containsKey(ticker)) {
+                rowsByTicker.computeIfAbsent(ticker, key -> new ArrayList<>()).add(row);
+            }
+        });
+
+        List<FinancialYear> financialYears = new ArrayList<>();
+        for (Map.Entry<String, List<CSVRecord>> entry : rowsByTicker.entrySet()) {
+            Company company = companies.get(entry.getKey());
+            List<CSVRecord> rows = entry.getValue();
+            rows.sort(Comparator.comparing(row -> row.get("Period Ending")));
+            Long previousRevenue = null;
+            for (CSVRecord row : rows) {
+                FinancialYear financialYear = toFinancialYear(row, company, unadjustedCloses.get(company.getTicker()), previousRevenue);
+                financialYears.add(financialYear);
+                previousRevenue = financialYear.getRevenue();
+            }
         }
+        return financialYearRepository.saveAll(financialYears);
+    }
+
+    private FinancialYear toFinancialYear(CSVRecord row, Company company, NavigableMap<LocalDate, Double> closes,
+            Long previousRevenue) {
+        LocalDate periodEnd = CsvReader.parseDate(row.get("Period Ending"));
+        // the fiscal year is the calendar year in which the period ends
+        FinancialYear year = new FinancialYear(company, periodEnd.getYear(), periodEnd);
+
+        year.setRevenue(CsvReader.parseLong(row.get("Total Revenue")));
+        year.setNetIncome(CsvReader.parseLong(row.get("Net Income")));
+        year.setTotalAssets(CsvReader.parseLong(row.get("Total Assets")));
+        year.setTotalLiabilities(CsvReader.parseLong(row.get("Total Liabilities")));
+        year.setTotalEquity(CsvReader.parseLong(row.get("Total Equity")));
+        year.setOperatingCashFlow(CsvReader.parseLong(row.get("Net Cash Flow-Operating")));
+
+        year.setCurrentAssets(CsvReader.parseLong(row.get("Total Current Assets")));
+        year.setCurrentLiabilities(CsvReader.parseLong(row.get("Total Current Liabilities")));
+        year.setLongTermDebt(CsvReader.parseLong(row.get("Long-Term Debt")));
+        year.setShortTermDebt(CsvReader.parseLong(row.get("Short-Term Debt / Current Portion of Long-Term Debt")));
+        year.setCapitalExpenditures(CsvReader.parseLong(row.get("Capital Expenditures")));
+        year.setEps(CsvReader.parseDouble(row.get("Earnings Per Share")));
+        year.setEstimatedShares(CsvReader.parseDouble(row.get("Estimated Shares Outstanding")));
+
+        Map.Entry<LocalDate, Double> valuation = closes == null ? null : MetricCalculator.valuationPrice(closes, periodEnd);
+        if (valuation != null) {
+            year.setValuationDate(valuation.getKey());
+            year.setValuationPrice(valuation.getValue());
+        }
+
+        year.setNetMargin(MetricCalculator.netMargin(year.getNetIncome(), year.getRevenue()));
+        year.setRoe(MetricCalculator.roe(year.getNetIncome(), year.getTotalEquity()));
+        year.setCurrentRatio(MetricCalculator.currentRatio(year.getCurrentAssets(), year.getCurrentLiabilities()));
+        year.setDebtToEquity(MetricCalculator.debtToEquity(year.getLongTermDebt(), year.getShortTermDebt(), year.getTotalEquity()));
+        year.setPeRatio(MetricCalculator.peRatio(year.getValuationPrice(), year.getEps()));
+        year.setEstimatedMarketCap(MetricCalculator.marketCap(year.getEstimatedShares(), year.getValuationPrice()));
+        year.setFreeCashFlow(MetricCalculator.freeCashFlow(year.getOperatingCashFlow(), year.getCapitalExpenditures()));
+        year.setRevenueGrowth(MetricCalculator.revenueGrowth(year.getRevenue(), previousRevenue));
+        return year;
+    }
+
+    // ---------- prices ----------
+
+    /** Closing prices per ticker and date, only for the given tickers. */
+    private Map<String, NavigableMap<LocalDate, Double>> readCloses(String fileName, Set<String> tickers) throws IOException {
+        Map<String, NavigableMap<LocalDate, Double>> closes = new HashMap<>();
+        CsvReader.forEachRow(dataFile(fileName), row -> {
+            String ticker = row.get("symbol");
+            if (tickers.contains(ticker)) {
+                closes.computeIfAbsent(ticker, key -> new TreeMap<>())
+                        .put(CsvReader.parseDate(row.get("date")), CsvReader.parseDouble(row.get("close")));
+            }
+        });
+        return closes;
+    }
+
+    private Path dataFile(String fileName) {
+        return Path.of(properties.dataDir(), fileName);
     }
 }

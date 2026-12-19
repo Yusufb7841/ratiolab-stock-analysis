@@ -50,36 +50,89 @@ h1 {
   padding: 24px;
 }
 
-.company-list {
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
   margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.control select {
+  height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.table-wrap {
+  overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 
-.company-list li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: baseline;
-  padding: 12px 16px;
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 10px 14px;
+  text-align: left;
+  white-space: nowrap;
   border-bottom: 1px solid var(--border);
 }
 
-.company-list li:last-child {
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.ticker,
-.sector {
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker {
   font-size: 13px;
   color: var(--muted);
 }
 
-.sector {
-  margin-left: auto;
+.muted,
+.na {
+  color: var(--muted);
+}
+
+.footnote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .error {
