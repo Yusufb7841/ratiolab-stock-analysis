@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { fetchCompanies } from '../api.ts'
+import CompaniesTable from '../components/CompaniesTable.tsx'
+import YearSelect from '../components/YearSelect.tsx'
+import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
 
 function CompaniesPage() {
   const [companies, setCompanies] = useState<CompanySummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
 
   useEffect(() => {
     // Ignore the answer if the page was closed before it arrived.
@@ -34,16 +38,12 @@ function CompaniesPage() {
 
   return (
     <section>
-      <h1>Companies</h1>
-      <ul className="company-list">
-        {companies.map((company) => (
-          <li key={company.ticker}>
-            <strong>{company.name}</strong>
-            <span className="ticker">{company.ticker}</span>
-            <span className="sector">{company.sector}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="page-header">
+        <h1>Companies</h1>
+        <YearSelect value={fiscalYear} onChange={setFiscalYear} />
+      </div>
+      <CompaniesTable companies={companies} fiscalYear={fiscalYear} />
+      <p className="footnote">Market cap is estimated. N/A: not available in the dataset.</p>
     </section>
   )
 }

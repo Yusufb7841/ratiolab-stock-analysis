@@ -1,0 +1,42 @@
+// Formatting for the screen. Values arrive unrounded from the API; rounding happens only here.
+
+export const NOT_AVAILABLE = 'N/A'
+
+const MINUS = '−' // typographic minus sign
+
+/** Whole USD to billions with one decimal: 233715000000 → "$233.7B". */
+export function formatMoney(value: number | null): string {
+  if (value === null) {
+    return NOT_AVAILABLE
+  }
+  const billions = (Math.abs(value) / 1e9).toFixed(1)
+  return (value < 0 ? MINUS : '') + '$' + billions + 'B'
+}
+
+/** Fraction to percent with one decimal: 0.228457 → "22.8%". With a sign for growth: "+27.9%". */
+export function formatPercent(value: number | null, withSign = false): string {
+  if (value === null) {
+    return NOT_AVAILABLE
+  }
+  const percent = (Math.abs(value) * 100).toFixed(1) + '%'
+  if (value < 0) {
+    return MINUS + percent
+  }
+  return withSign ? '+' + percent : percent
+}
+
+/** Ratio with two decimals: 1.108770 → "1.11". */
+export function formatRatio(value: number | null): string {
+  if (value === null) {
+    return NOT_AVAILABLE
+  }
+  return (value < 0 ? MINUS : '') + Math.abs(value).toFixed(2)
+}
+
+/** Share price in USD with two decimals: 114.709999 → "$114.71". */
+export function formatPrice(value: number | null): string {
+  if (value === null) {
+    return NOT_AVAILABLE
+  }
+  return '$' + value.toFixed(2)
+}

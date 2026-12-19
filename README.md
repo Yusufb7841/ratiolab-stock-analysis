@@ -19,6 +19,7 @@ To import the data again, delete the database with `docker compose down -v` and 
 ## Tests
 
 - Backend: `cd backend && ./gradlew test`. Docker must be running; the tests start their own PostgreSQL container.
+- Frontend: `cd frontend && npm test` (Vitest).
 
 ## Project structure
 
