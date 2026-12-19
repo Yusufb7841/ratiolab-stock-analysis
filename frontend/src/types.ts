@@ -44,3 +44,9 @@ export interface Company {
 export interface CompanySummary extends Company {
   financialYears: FinancialYear[]
 }
+
+/** One point of GET /api/companies/{ticker}/prices: the split-adjusted close on one trading day */
+export interface PricePoint {
+  date: string
+  close: number
+}
