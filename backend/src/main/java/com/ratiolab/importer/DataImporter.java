@@ -66,7 +66,7 @@ public class DataImporter implements ApplicationRunner {
     }
 
     private List<CSVRecord> readCsv(String fileName) throws IOException {
-        Path file = properties.dataDir().resolve(fileName);
+        Path file = Path.of(properties.dataDir(), fileName);
         CSVFormat format = CSVFormat.DEFAULT.builder()
                 .setHeader()
                 .setSkipHeaderRecord(true)
