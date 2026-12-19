@@ -1,9 +1,6 @@
 package com.ratiolab.importer;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.math.BigDecimal;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,10 +11,7 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.function.Consumer;
 
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +27,9 @@ import com.ratiolab.repository.CompanyRepository;
 import com.ratiolab.repository.FinancialYearRepository;
 
 /**
- * Imports the Kaggle CSV files into the database once, when the application starts.
+ * Imports the dataset into the database once, when the application starts:
+ * what is imported, in which order, and which column goes into which field.
+ * Reading the CSV text is done by {@link CsvReader}, the financial rules are in {@link MetricCalculator}.
  * It only runs when the company table is empty, and the whole import is one transaction.
  */
 @Component
@@ -70,7 +66,7 @@ public class DataImporter implements ApplicationRunner {
     private Map<String, Company> importCompanies() throws IOException {
         Set<String> tickers = Set.copyOf(properties.tickers());
         List<Company> companies = new ArrayList<>();
-        forEachRow("securities.csv", row -> {
+        CsvReader.forEachRow(dataFile("securities.csv"), row -> {
             String ticker = row.get("Ticker symbol");
             if (tickers.contains(ticker)) {
                 companies.add(new Company(ticker, row.get("Security"), row.get("GICS Sector"), row.get("GICS Sub Industry")));
@@ -92,7 +88,7 @@ public class DataImporter implements ApplicationRunner {
         Map<String, NavigableMap<LocalDate, Double>> unadjustedCloses = readCloses("prices.csv", companies.keySet());
 
         Map<String, List<CSVRecord>> rowsByTicker = new HashMap<>();
-        forEachRow("fundamentals.csv", row -> {
+        CsvReader.forEachRow(dataFile("fundamentals.csv"), row -> {
             String ticker = row.get("Ticker Symbol");
             if (companies.containsKey(ticker)) {
                 rowsByTicker.computeIfAbsent(ticker, key -> new ArrayList<>()).add(row);
@@ -116,24 +112,24 @@ public class DataImporter implements ApplicationRunner {
 
     private FinancialYear toFinancialYear(CSVRecord row, Company company, NavigableMap<LocalDate, Double> closes,
             Long previousRevenue) {
-        LocalDate periodEnd = parseDate(row.get("Period Ending"));
+        LocalDate periodEnd = CsvReader.parseDate(row.get("Period Ending"));
         // the fiscal year is the calendar year in which the period ends
         FinancialYear year = new FinancialYear(company, periodEnd.getYear(), periodEnd);
 
-        year.setRevenue(parseLong(row.get("Total Revenue")));
-        year.setNetIncome(parseLong(row.get("Net Income")));
-        year.setTotalAssets(parseLong(row.get("Total Assets")));
-        year.setTotalLiabilities(parseLong(row.get("Total Liabilities")));
-        year.setTotalEquity(parseLong(row.get("Total Equity")));
-        year.setOperatingCashFlow(parseLong(row.get("Net Cash Flow-Operating")));
+        year.setRevenue(CsvReader.parseLong(row.get("Total Revenue")));
+        year.setNetIncome(CsvReader.parseLong(row.get("Net Income")));
+        year.setTotalAssets(CsvReader.parseLong(row.get("Total Assets")));
+        year.setTotalLiabilities(CsvReader.parseLong(row.get("Total Liabilities")));
+        year.setTotalEquity(CsvReader.parseLong(row.get("Total Equity")));
+        year.setOperatingCashFlow(CsvReader.parseLong(row.get("Net Cash Flow-Operating")));
 
-        year.setCurrentAssets(parseLong(row.get("Total Current Assets")));
-        year.setCurrentLiabilities(parseLong(row.get("Total Current Liabilities")));
-        year.setLongTermDebt(parseLong(row.get("Long-Term Debt")));
-        year.setShortTermDebt(parseLong(row.get("Short-Term Debt / Current Portion of Long-Term Debt")));
-        year.setCapitalExpenditures(parseLong(row.get("Capital Expenditures")));
-        year.setEps(parseDouble(row.get("Earnings Per Share")));
-        year.setEstimatedShares(parseDouble(row.get("Estimated Shares Outstanding")));
+        year.setCurrentAssets(CsvReader.parseLong(row.get("Total Current Assets")));
+        year.setCurrentLiabilities(CsvReader.parseLong(row.get("Total Current Liabilities")));
+        year.setLongTermDebt(CsvReader.parseLong(row.get("Long-Term Debt")));
+        year.setShortTermDebt(CsvReader.parseLong(row.get("Short-Term Debt / Current Portion of Long-Term Debt")));
+        year.setCapitalExpenditures(CsvReader.parseLong(row.get("Capital Expenditures")));
+        year.setEps(CsvReader.parseDouble(row.get("Earnings Per Share")));
+        year.setEstimatedShares(CsvReader.parseDouble(row.get("Estimated Shares Outstanding")));
 
         Map.Entry<LocalDate, Double> valuation = closes == null ? null : MetricCalculator.valuationPrice(closes, periodEnd);
         if (valuation != null) {
@@ -157,49 +153,17 @@ public class DataImporter implements ApplicationRunner {
     /** Closing prices per ticker and date, only for the given tickers. */
     private Map<String, NavigableMap<LocalDate, Double>> readCloses(String fileName, Set<String> tickers) throws IOException {
         Map<String, NavigableMap<LocalDate, Double>> closes = new HashMap<>();
-        forEachRow(fileName, row -> {
+        CsvReader.forEachRow(dataFile(fileName), row -> {
             String ticker = row.get("symbol");
             if (tickers.contains(ticker)) {
-                closes.computeIfAbsent(ticker, key -> new TreeMap<>()).put(parseDate(row.get("date")), parseDouble(row.get("close")));
+                closes.computeIfAbsent(ticker, key -> new TreeMap<>())
+                        .put(CsvReader.parseDate(row.get("date")), CsvReader.parseDouble(row.get("close")));
             }
         });
         return closes;
     }
 
-    // ---------- CSV reading and parsing ----------
-
-    /** Reads a CSV file row by row, so even the large price files are never loaded at once. */
-    private void forEachRow(String fileName, Consumer<CSVRecord> action) throws IOException {
-        Path file = Path.of(properties.dataDir(), fileName);
-        CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setHeader()
-                .setSkipHeaderRecord(true)
-                .setAllowMissingColumnNames(true) // fundamentals.csv starts with an unnamed index column
-                .get();
-        try (Reader reader = Files.newBufferedReader(file); CSVParser parser = format.parse(reader)) {
-            for (CSVRecord row : parser) {
-                action.accept(row);
-            }
-        }
-    }
-
-    /** Money values are written as "60671000000.0" or "1.40089e+11"; both are whole numbers. */
-    static Long parseLong(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return new BigDecimal(value).longValueExact();
-    }
-
-    static Double parseDouble(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return Double.valueOf(value);
-    }
-
-    /** Uses only the first 10 characters, because some dates in prices.csv have a time suffix. */
-    static LocalDate parseDate(String value) {
-        return LocalDate.parse(value.substring(0, 10));
+    private Path dataFile(String fileName) {
+        return Path.of(properties.dataDir(), fileName);
     }
 }
