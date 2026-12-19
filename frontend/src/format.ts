@@ -13,6 +13,14 @@ export function formatMoney(value: number | null): string {
   return (value < 0 ? MINUS : '') + '$' + billions + 'B'
 }
 
+/** Short money label for a chart axis: 100000000000 → "$100B", 0 → "$0", -500000000 → "−$0.5B". */
+export function formatMoneyAxis(value: number): string {
+  if (value === 0) {
+    return '$0'
+  }
+  return (value < 0 ? MINUS : '') + '$' + Math.abs(value) / 1e9 + 'B'
+}
+
 /** Fraction to percent with one decimal: 0.228457 → "22.8%". With a sign for growth: "+27.9%". */
 export function formatPercent(value: number | null, withSign = false): string {
   if (value === null) {
