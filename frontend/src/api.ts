@@ -1,5 +1,5 @@
 // One function per backend endpoint.
-import type { Company, CompanySummary, FinancialYear } from './types.ts'
+import type { Company, CompanySummary, FinancialYear, PricePoint } from './types.ts'
 
 /** Thrown when the backend answers 404, for example for an unknown ticker. */
 export class NotFoundError extends Error {}
@@ -25,4 +25,8 @@ export function fetchCompany(ticker: string): Promise<Company> {
 
 export function fetchFinancials(ticker: string): Promise<FinancialYear[]> {
   return getJson(`/api/companies/${encodeURIComponent(ticker)}/financials`)
+}
+
+export function fetchPrices(ticker: string): Promise<PricePoint[]> {
+  return getJson(`/api/companies/${encodeURIComponent(ticker)}/prices`)
 }

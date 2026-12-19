@@ -11,20 +11,25 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ratiolab.dto.CompanyDto;
 import com.ratiolab.dto.CompanySummaryDto;
 import com.ratiolab.dto.FinancialYearDto;
+import com.ratiolab.dto.PricePointDto;
 import com.ratiolab.entity.Company;
 import com.ratiolab.entity.FinancialYear;
 import com.ratiolab.repository.CompanyRepository;
 import com.ratiolab.repository.FinancialYearRepository;
+import com.ratiolab.repository.StockPriceRepository;
 
 @Service
 public class CompanyService {
 
     private final CompanyRepository companyRepository;
     private final FinancialYearRepository financialYearRepository;
+    private final StockPriceRepository stockPriceRepository;
 
-    public CompanyService(CompanyRepository companyRepository, FinancialYearRepository financialYearRepository) {
+    public CompanyService(CompanyRepository companyRepository, FinancialYearRepository financialYearRepository,
+            StockPriceRepository stockPriceRepository) {
         this.companyRepository = companyRepository;
         this.financialYearRepository = financialYearRepository;
+        this.stockPriceRepository = stockPriceRepository;
     }
 
     /** All companies sorted by ticker, each with its fiscal years sorted by year. Two queries in total. */
@@ -55,6 +60,15 @@ public class CompanyService {
         Company company = findCompany(ticker);
         return financialYearRepository.findByCompanyOrderByFiscalYearAsc(company).stream()
                 .map(FinancialYearDto::from)
+                .toList();
+    }
+
+    /** All daily split-adjusted closes of one company, sorted by date. */
+    @Transactional(readOnly = true)
+    public List<PricePointDto> getPrices(String ticker) {
+        Company company = findCompany(ticker);
+        return stockPriceRepository.findByCompanyOrderByTradeDateAsc(company).stream()
+                .map(PricePointDto::from)
                 .toList();
     }
 

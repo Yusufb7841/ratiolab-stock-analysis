@@ -23,8 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ratiolab.config.RatioLabProperties;
 import com.ratiolab.entity.Company;
 import com.ratiolab.entity.FinancialYear;
+import com.ratiolab.entity.StockPrice;
 import com.ratiolab.repository.CompanyRepository;
 import com.ratiolab.repository.FinancialYearRepository;
+import com.ratiolab.repository.StockPriceRepository;
 
 /**
  * Imports the dataset into the database once, when the application starts:
@@ -40,12 +42,14 @@ public class DataImporter implements ApplicationRunner {
     private final RatioLabProperties properties;
     private final CompanyRepository companyRepository;
     private final FinancialYearRepository financialYearRepository;
+    private final StockPriceRepository stockPriceRepository;
 
     public DataImporter(RatioLabProperties properties, CompanyRepository companyRepository,
-            FinancialYearRepository financialYearRepository) {
+            FinancialYearRepository financialYearRepository, StockPriceRepository stockPriceRepository) {
         this.properties = properties;
         this.companyRepository = companyRepository;
         this.financialYearRepository = financialYearRepository;
+        this.stockPriceRepository = stockPriceRepository;
     }
 
     @Override
@@ -59,6 +63,8 @@ public class DataImporter implements ApplicationRunner {
         log.info("Imported {} companies", companies.size());
         List<FinancialYear> financialYears = importFinancialYears(companies);
         log.info("Imported {} fiscal years", financialYears.size());
+        List<StockPrice> prices = importPrices(companies);
+        log.info("Imported {} prices", prices.size());
     }
 
     // ---------- companies (securities.csv) ----------
@@ -148,9 +154,27 @@ public class DataImporter implements ApplicationRunner {
         return year;
     }
 
-    // ---------- prices ----------
+    // ---------- daily prices for the charts (prices-split-adjusted.csv) ----------
 
-    /** Closing prices per ticker and date, only for the given tickers. */
+    private List<StockPrice> importPrices(Map<String, Company> companies) throws IOException {
+        Map<String, NavigableMap<LocalDate, Double>> adjustedCloses = readCloses("prices-split-adjusted.csv", companies.keySet());
+        List<StockPrice> prices = new ArrayList<>();
+        for (Map.Entry<String, NavigableMap<LocalDate, Double>> entry : adjustedCloses.entrySet()) {
+            Company company = companies.get(entry.getKey());
+            for (Map.Entry<LocalDate, Double> close : entry.getValue().entrySet()) {
+                prices.add(new StockPrice(company, close.getKey(), close.getValue()));
+            }
+        }
+        return stockPriceRepository.saveAll(prices);
+    }
+
+    // ---------- reading a price file ----------
+
+    /**
+     * Closing prices per ticker and date, only for the given tickers.
+     * Used for both price files: prices.csv (unadjusted, for the valuation price)
+     * and prices-split-adjusted.csv (for the price charts).
+     */
     private Map<String, NavigableMap<LocalDate, Double>> readCloses(String fileName, Set<String> tickers) throws IOException {
         Map<String, NavigableMap<LocalDate, Double>> closes = new HashMap<>();
         CsvReader.forEachRow(dataFile(fileName), row -> {
