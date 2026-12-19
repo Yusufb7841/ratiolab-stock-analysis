@@ -50,17 +50,13 @@ h1 {
   padding: 24px;
 }
 
-.page-header {
+/* One row of controls above a table: search, filters, fiscal year */
+.controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 12px 16px;
   margin-bottom: 16px;
-}
-
-.page-header h1 {
-  margin: 0;
 }
 
 .control {
@@ -72,7 +68,13 @@ h1 {
   color: var(--muted);
 }
 
-.control select {
+/* The search box takes the free space in the row. */
+.control.grow {
+  flex: 1 1 240px;
+}
+
+.control select,
+.control input {
   height: 36px;
   padding: 0 10px;
   font: inherit;
@@ -82,6 +84,16 @@ h1 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 .table-wrap {
@@ -117,6 +129,21 @@ h1 {
 .table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Column headers are buttons, so they can be clicked and reached with the keyboard. */
+.sort-button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: var(--text);
 }
 
 .ticker {

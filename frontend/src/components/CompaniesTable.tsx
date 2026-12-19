@@ -1,26 +1,29 @@
+import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
+import SortableHeader from './SortableHeader.tsx'
 
 // The key metrics shown as columns
 const COLUMNS: MetricKey[] = ['estimatedMarketCap', 'revenue', 'netMargin', 'roe', 'peRatio']
 
 interface CompaniesTableProps {
+  /** Already filtered and sorted by the page */
   companies: CompanySummary[]
   fiscalYear: number
+  sort: Sort
+  onSort: (key: SortKey) => void
 }
 
-function CompaniesTable({ companies, fiscalYear }: CompaniesTableProps) {
+function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableProps) {
   return (
     <div className="table-wrap">
       <table className="table">
         <thead>
           <tr>
-            <th>Company</th>
-            <th>Sector</th>
+            <SortableHeader label="Company" sortKey="name" sort={sort} onSort={onSort} />
+            <SortableHeader label="Sector" sortKey="sector" sort={sort} onSort={onSort} />
             {COLUMNS.map((key) => (
-              <th key={key} className="num">
-                {getMetric(key).label}
-              </th>
+              <SortableHeader key={key} label={getMetric(key).label} sortKey={key} sort={sort} onSort={onSort} numeric />
             ))}
           </tr>
         </thead>
