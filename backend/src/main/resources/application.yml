@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: ratiolab
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ratiolab
+    username: ratiolab
+    password: ratiolab
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+ratiolab:
+  data-dir: ../data
+  tickers: [AAPL, MSFT, INTC, CSCO, WMT, COST, DIS, SBUX, PFE, MRK]

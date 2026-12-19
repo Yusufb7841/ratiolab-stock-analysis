@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ratiolab
+      POSTGRES_USER: ratiolab
+      POSTGRES_PASSWORD: ratiolab
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+
+volumes:
+  db-data:
