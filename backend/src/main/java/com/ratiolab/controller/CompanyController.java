@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ratiolab.dto.CompanyDto;
 import com.ratiolab.dto.CompanySummaryDto;
 import com.ratiolab.dto.FinancialYearDto;
+import com.ratiolab.dto.PricePointDto;
 import com.ratiolab.service.CompanyNotFoundException;
 import com.ratiolab.service.CompanyService;
 
@@ -39,6 +40,11 @@ public class CompanyController {
     @GetMapping("/{ticker}/financials")
     public List<FinancialYearDto> getFinancials(@PathVariable String ticker) {
         return companyService.getFinancials(ticker);
+    }
+
+    @GetMapping("/{ticker}/prices")
+    public List<PricePointDto> getPrices(@PathVariable String ticker) {
+        return companyService.getPrices(ticker);
     }
 
     /** Unknown ticker: 404 with a ProblemDetail body (the standard error format, RFC 9457). */

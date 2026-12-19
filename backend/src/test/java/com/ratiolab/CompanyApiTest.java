@@ -95,6 +95,23 @@ class CompanyApiTest {
     }
 
     @Test
+    void returnsTheSplitAdjustedDailyPricesSortedByDate() throws Exception {
+        mockMvc.perform(get("/api/companies/AAPL/prices"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                // the day before Apple's 7:1 split: 92.22 split-adjusted (unadjusted it was 645.57)
+                .andExpect(jsonPath("$[0].date").value("2014-06-06"))
+                .andExpect(jsonPath("$[0].close", closeTo(92.224289, DELTA), Double.class))
+                .andExpect(jsonPath("$[1].date").value("2014-06-09"))
+                .andExpect(jsonPath("$[1].close", closeTo(93.699997, DELTA), Double.class))
+                .andExpect(jsonPath("$[3].date").value("2016-12-30"))
+                .andExpect(jsonPath("$[3].close", closeTo(115.82, DELTA), Double.class));
+        mockMvc.perform(get("/api/companies/MSFT/prices"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
     void unknownTickerReturns404WithProblemDetail() throws Exception {
         mockMvc.perform(get("/api/companies/XYZ"))
                 .andExpect(status().isNotFound())
@@ -103,6 +120,8 @@ class CompanyApiTest {
                 .andExpect(jsonPath("$.title").value("Not Found"))
                 .andExpect(jsonPath("$.detail").value("No company with ticker XYZ"));
         mockMvc.perform(get("/api/companies/XYZ/financials"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/companies/XYZ/prices"))
                 .andExpect(status().isNotFound());
         // MMM is in the sample files but not in the configured tickers, so it was never imported
         mockMvc.perform(get("/api/companies/MMM"))
