@@ -27,6 +27,9 @@ function PriceChart({ prices }: PriceChartProps) {
   const lastDate = visiblePrices[visiblePrices.length - 1].date
 
   const chartOption: EChartsOption = {
+    // No animation: when the range changes, ECharts would otherwise morph the old line into the new one,
+    // and the in-between shapes show prices that never existed.
+    animation: false,
     // The axis labels are kept inside these margins.
     grid: { left: 8, right: 16, top: 12, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     tooltip: {
