@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ratiolab.dto.CompanyDto;
 import com.ratiolab.dto.CompanySummaryDto;
 import com.ratiolab.dto.FinancialYearDto;
 import com.ratiolab.entity.Company;
@@ -41,5 +42,24 @@ public class CompanyService {
             companies.add(CompanySummaryDto.from(company, years));
         }
         return companies;
+    }
+
+    @Transactional(readOnly = true)
+    public CompanyDto getCompany(String ticker) {
+        return CompanyDto.from(findCompany(ticker));
+    }
+
+    /** All fiscal years of one company, sorted by year. */
+    @Transactional(readOnly = true)
+    public List<FinancialYearDto> getFinancials(String ticker) {
+        Company company = findCompany(ticker);
+        return financialYearRepository.findByCompanyOrderByFiscalYearAsc(company).stream()
+                .map(FinancialYearDto::from)
+                .toList();
+    }
+
+    private Company findCompany(String ticker) {
+        return companyRepository.findByTicker(ticker)
+                .orElseThrow(() -> new CompanyNotFoundException(ticker));
     }
 }

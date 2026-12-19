@@ -3,6 +3,7 @@ package com.ratiolab;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -68,5 +70,42 @@ class CompanyApiTest {
                 // Microsoft: its price row has a time suffix ("2015-06-30 00:00:00")
                 .andExpect(jsonPath("$[1].financialYears.length()").value(1))
                 .andExpect(jsonPath("$[1].financialYears[0].valuationDate").value("2015-06-30"));
+    }
+
+    @Test
+    void returnsOneCompanyByTicker() throws Exception {
+        mockMvc.perform(get("/api/companies/AAPL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticker").value("AAPL"))
+                .andExpect(jsonPath("$.name").value("Apple Inc."))
+                .andExpect(jsonPath("$.sector").value("Information Technology"))
+                .andExpect(jsonPath("$.subIndustry").value("Computer Hardware"))
+                .andExpect(jsonPath("$.financialYears").doesNotExist());
+    }
+
+    @Test
+    void returnsAllFiscalYearsOfOneCompany() throws Exception {
+        mockMvc.perform(get("/api/companies/AAPL/financials"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].fiscalYear").value(2014))
+                .andExpect(jsonPath("$[1].fiscalYear").value(2015))
+                .andExpect(jsonPath("$[1].netMargin", closeTo(0.228458, DELTA), Double.class))
+                .andExpect(jsonPath("$[1].valuationDate").value("2015-09-25"));
+    }
+
+    @Test
+    void unknownTickerReturns404WithProblemDetail() throws Exception {
+        mockMvc.perform(get("/api/companies/XYZ"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.title").value("Not Found"))
+                .andExpect(jsonPath("$.detail").value("No company with ticker XYZ"));
+        mockMvc.perform(get("/api/companies/XYZ/financials"))
+                .andExpect(status().isNotFound());
+        // MMM is in the sample files but not in the configured tickers, so it was never imported
+        mockMvc.perform(get("/api/companies/MMM"))
+                .andExpect(status().isNotFound());
     }
 }
