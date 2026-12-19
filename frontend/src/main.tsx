@@ -1,0 +1,22 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import './index.css'
+import App from './App.tsx'
+import CompaniesPage from './pages/CompaniesPage.tsx'
+import NotFoundPage from './pages/NotFoundPage.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<App />}>
+          {/* The dashboard comes in slice 11. Until then, / opens the company list. */}
+          <Route index element={<Navigate to="/companies" replace />} />
+          <Route path="companies" element={<CompaniesPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </StrictMode>,
+)
