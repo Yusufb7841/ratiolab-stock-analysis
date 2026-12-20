@@ -15,8 +15,9 @@ interface MetricsTableProps {
 /**
  * All metrics of one company: one card with the fiscal years, then one card per metric group
  * (Size, Performance, Valuation); one column per fiscal year. A click on a value shows its calculation.
- * Each value from the second year on is compared with the previous fiscal year: a green pill with ▲/▼ when it
- * changed for the better, a red one when it changed for the worse (yearChange.ts).
+ * Every value sits in a pill. From the second year on it is compared with the previous fiscal year (yearChange.ts):
+ * green with ▲/▼ when it changed for the better, red for the worse, grey with ▲/▼ for the P/E ratio (no better
+ * direction). The first year, N/A and unchanged values get a plain grey pill, so every cell looks the same.
  */
 function MetricsTable({ company, financialYears }: MetricsTableProps) {
   // The same column widths in every card, so the columns line up from card to card.
@@ -62,7 +63,6 @@ function MetricsTable({ company, financialYears }: MetricsTableProps) {
                   <tr key={metric.key}>
                     <td>
                       <MetricName metricKey={metric.key} />
-                      {/* Lower counts as better for debt-to-equity and, over the years, for the P/E ratio */}
                       {betterChange(metric) === -1 && <span className="metric-hint">lower is better</span>}
                     </td>
                     {financialYears.map((year) => {
@@ -70,17 +70,15 @@ function MetricsTable({ company, financialYears }: MetricsTableProps) {
                       const change = previous && yearChange(metric, year[metric.key], previous[metric.key], previous.fiscalYear)
                       return (
                         <td key={year.fiscalYear} className={year[metric.key] === null ? 'num na' : 'num'}>
-                          {change ? (
-                            <span className={`year-change ${change.tone}`} title={change.description}>
+                          <span className={`year-change ${change ? change.tone : 'neutral'}`} title={change?.description}>
+                            {change && (
                               <span className="year-arrow" aria-hidden="true">
                                 {change.arrow}
                               </span>
-                              <CalculationDetails metricKey={metric.key} company={company} year={year} previous={previous} />
-                              <span className="visually-hidden"> ({change.description})</span>
-                            </span>
-                          ) : (
+                            )}
                             <CalculationDetails metricKey={metric.key} company={company} year={year} previous={previous} />
-                          )}
+                            {change && <span className="visually-hidden"> ({change.description})</span>}
+                          </span>
                         </td>
                       )
                     })}

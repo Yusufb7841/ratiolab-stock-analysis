@@ -23,7 +23,7 @@ describe('change vs the previous year', () => {
     expect(yearChange(getMetric('debtToEquity'), 0.3, 0.5, 2014)?.tone).toBe('better')
   })
 
-  it('counts growth as better for amounts and a falling P/E ratio as better', () => {
+  it('counts growth as better for amounts; the P/E ratio stays neutral', () => {
     // revenue FY2016 $215.6B vs FY2015 $233.7B
     expect(yearChange(getMetric('revenue'), 215_639_000_000, 233_715_000_000, 2015)).toEqual({
       arrow: '▼',
@@ -31,17 +31,20 @@ describe('change vs the previous year', () => {
       description: 'Lower than FY2015 ($233.7B), worse',
     })
     expect(yearChange(getMetric('netIncome'), 53_394_000_000, 39_510_000_000, 2014)?.tone).toBe('better')
-    // P/E FY2015 12.36 vs FY2014 15.52: lower, so better; FY2016 13.50: higher, so worse
-    expect(yearChange(getMetric('peRatio'), 12.36, 15.52, 2014)?.tone).toBe('better')
-    expect(yearChange(getMetric('peRatio'), 13.5, 12.36, 2015)?.tone).toBe('worse')
+    // P/E FY2015 12.36 vs FY2014 15.52: lower, but neither better nor worse
+    expect(yearChange(getMetric('peRatio'), 12.36, 15.52, 2014)).toEqual({
+      arrow: '▼',
+      tone: 'neutral',
+      description: 'Lower than FY2014 (15.52)',
+    })
   })
 
-  it('gives every metric a better direction', () => {
+  it('gives every metric except the P/E ratio a better direction', () => {
     expect(betterChange(getMetric('estimatedMarketCap'))).toBe(1)
     expect(betterChange(getMetric('freeCashFlow'))).toBe(1)
     expect(betterChange(getMetric('currentRatio'))).toBe(1)
     expect(betterChange(getMetric('debtToEquity'))).toBe(-1)
-    expect(betterChange(getMetric('peRatio'))).toBe(-1)
+    expect(betterChange(getMetric('peRatio'))).toBe(0)
   })
 
   it('shows no colour for N/A or for values that look the same in the table', () => {

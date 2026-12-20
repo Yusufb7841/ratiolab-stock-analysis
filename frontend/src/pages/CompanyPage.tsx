@@ -91,10 +91,10 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
       <h2>Metrics by fiscal year</h2>
       <MetricsTable company={company} financialYears={financialYears} />
       <p className="footnote">
-        Green and red compare each value with the company's previous fiscal year: green = changed for the better, red =
-        for the worse. For the same company over time, growth counts as better, and a fall for debt-to-equity and the P/E
-        ratio. Fiscal years as reported by the company, so the period end differs between companies. Market cap is
-        estimated. N/A: not available in the dataset.
+        Colours compare each value with the company's previous fiscal year: green = changed for the better, red = for the
+        worse (for the same company over time, growth counts as better, and a fall for debt-to-equity). Grey: the first
+        year, no change, or the P/E ratio, where neither direction is clearly better. Fiscal years as reported by the
+        company, so the period end differs between companies. Market cap is estimated. N/A: not available in the dataset.
       </p>
 
       <h2>Financial statements</h2>
