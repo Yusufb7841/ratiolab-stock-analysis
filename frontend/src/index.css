@@ -463,14 +463,13 @@ h2 {
   border-radius: 999px;
 }
 
-/* A metric name that opens its explanation: a faint dotted underline shows there is more to see */
+/* A metric name that opens its explanation. It looks like plain text; on hover or keyboard focus it turns blue
+   and gets an underline. One hint in the column header ("click a name for details") replaces a mark on every row. */
 .metric-name {
   padding: 0;
   font: inherit;
   color: inherit;
   text-align: left;
-  text-decoration: underline dotted var(--muted);
-  text-underline-offset: 4px;
   background: none;
   border: 0;
   cursor: pointer;
@@ -479,7 +478,14 @@ h2 {
 .metric-name:hover,
 .metric-name:focus-visible {
   color: var(--accent);
-  text-decoration-color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The small hint under "Metric" in the column header */
+.column-hint {
+  display: block;
+  font-weight: 400;
 }
 
 /* The card a metric name opens. It sits in the browser's top layer, centred on the screen; the text styles are reset,

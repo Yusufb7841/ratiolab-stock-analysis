@@ -38,7 +38,10 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
           {columns}
           <thead>
             <tr>
-              <th>Metric</th>
+              <th>
+                Metric
+                <span className="column-hint">click a name for details</span>
+              </th>
               {companies.map((company, position) => (
                 <th key={company.ticker} className="num lane" style={laneStyle(position)}>
                   <Link to={`/companies/${company.ticker}`} className="company-link">

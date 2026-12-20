@@ -29,7 +29,10 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
           {columns}
           <thead>
             <tr>
-              <th>Metric</th>
+              <th>
+                Metric
+                <span className="column-hint">click a name for details</span>
+              </th>
               {financialYears.map((year) => (
                 <th key={year.fiscalYear} className="num">
                   FY{year.fiscalYear}
