@@ -1,8 +1,10 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { previousYear } from '../calculation.ts'
 import { bestPositions } from '../compare.ts'
 import { formatMetric, METRIC_GROUPS, metricsInGroup, metricValue } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
+import CalculationDetails from './CalculationDetails.tsx'
 import MetricName from './MetricName.tsx'
 
 interface CompareMatrixProps {
@@ -40,7 +42,7 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
             <tr>
               <th>
                 Metric
-                <span className="column-hint">click a name for details</span>
+                <span className="column-hint">click a name or value for details</span>
               </th>
               {companies.map((company, position) => (
                 <th key={company.ticker} className="num lane" style={laneStyle(position)}>
@@ -79,6 +81,9 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
                         </td>
                         {values.map((value, position) => {
                           const isBest = best.includes(position)
+                          const company = companies[position]
+                          // The company's data for the chosen year; a company without that year shows a plain N/A
+                          const year = company.financialYears.find((entry) => entry.fiscalYear === fiscalYear)
                           return (
                             <td
                               key={companies[position].ticker}
@@ -86,7 +91,18 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
                               style={laneStyle(position)}
                             >
                               {/* The better value gets a pill in the lane's colour with bold text, not colour alone. */}
-                              <span className={isBest ? 'best' : undefined}>{formatMetric(metric.kind, value)}</span>
+                              <span className={isBest ? 'best' : undefined}>
+                                {year ? (
+                                  <CalculationDetails
+                                    metricKey={metric.key}
+                                    company={company}
+                                    year={year}
+                                    previous={previousYear(company.financialYears, year)}
+                                  />
+                                ) : (
+                                  formatMetric(metric.kind, value)
+                                )}
+                              </span>
                               {isBest && <span className="visually-hidden"> (better)</span>}
                             </td>
                           )

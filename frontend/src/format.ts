@@ -77,6 +77,14 @@ export function formatRatio(value: number | null): string {
   return (value < 0 ? MINUS : '') + Math.abs(value).toFixed(2)
 }
 
+/** A number of shares in billions with two decimals: 5753663793.1 → "5.75B". */
+export function formatShares(value: number | null): string {
+  if (value === null) {
+    return NOT_AVAILABLE
+  }
+  return (value / 1e9).toFixed(2) + 'B'
+}
+
 /** Share price in USD with two decimals: 114.709999 → "$114.71". */
 export function formatPrice(value: number | null): string {
   if (value === null) {
