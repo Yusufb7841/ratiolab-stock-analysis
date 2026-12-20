@@ -573,8 +573,9 @@ h2 {
   color: var(--neg);
 }
 
+/* The real price: dark so it reads easily, but not bold, so the change stays the first thing you see */
 .tooltip-price {
-  color: var(--muted);
+  color: var(--text);
 }
 
 /* A short line in the company's colour, like the line in the chart */
