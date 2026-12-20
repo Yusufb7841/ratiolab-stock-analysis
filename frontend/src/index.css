@@ -566,16 +566,17 @@ h2 {
   }
 }
 
-.metric-info-card h3 {
+/* The explanation text, in the card and on the Rankings page */
+.metric-explanation h3 {
   margin: 0 24px 8px 0;
   font-size: 16px;
 }
 
-.metric-info-card p {
+.metric-explanation p {
   margin: 0 0 10px;
 }
 
-.metric-info-card p:last-child {
+.metric-explanation p:last-child {
   margin-bottom: 0;
 }
 
@@ -587,7 +588,7 @@ h2 {
   color: var(--muted);
 }
 
-.metric-info-card .info-label {
+.metric-explanation .info-label {
   margin-bottom: 2px;
 }
 
@@ -773,4 +774,37 @@ h2 {
   color: var(--accent);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Rankings: the chart and the explanation of the metric side by side; stacked on narrow screens */
+.rank-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .rank-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rank-grid .metric-explanation {
+  font-size: 14px;
+}
+
+/* Toggle buttons on the grey page (not inside a white box) need a slightly darker background to be seen */
+.controls .segmented {
+  background: var(--border);
+}
+
+/* A group of buttons inside the row of controls, with a small label above like the dropdowns */
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
 }

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { getMetric, type MetricKey } from '../metrics.ts'
+import MetricExplanation from './MetricExplanation.tsx'
 
 interface MetricNameProps {
   metricKey: MetricKey
@@ -24,12 +25,7 @@ function MetricName({ metricKey }: MetricNameProps) {
         <button type="button" className="info-close" popoverTarget={cardId} popoverTargetAction="hide" aria-label="Close">
           ×
         </button>
-        <h3>{metric.label}</h3>
-        <p>{metric.meaning}</p>
-        <p className="info-label">Formula</p>
-        <p className="info-formula">{metric.formula}</p>
-        <p className="info-label">How to read it</p>
-        <p>{metric.howToRead}</p>
+        <MetricExplanation metric={metric} />
       </div>
     </>
   )

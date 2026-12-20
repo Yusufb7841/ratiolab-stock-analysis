@@ -4,7 +4,10 @@ import { Link, NavLink } from 'react-router'
 const NAV_GROUPS = [
   {
     title: 'Overview',
-    links: [{ to: '/companies', label: 'Companies' }],
+    links: [
+      { to: '/companies', label: 'Companies' },
+      { to: '/rankings', label: 'Rankings' },
+    ],
   },
   {
     title: 'Analysis',
