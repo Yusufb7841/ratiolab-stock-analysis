@@ -65,7 +65,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     // Room on the right for the labels at the end of the lines
     grid: { left: 8, right: 84, top: 36, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 3, textStyle: { color: cssColor('--muted') } },
-    // One tooltip per day: a small table with the change and the real price of every company
+    // One tooltip per day: a compact row per company with the change and the real price
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
@@ -73,7 +73,8 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
         const date = (list[0].value as [string, number, number])[0]
         const rows = list.map((item) => {
           const [, change, close] = item.value as [string, number, number]
-          return { name: item.seriesName ?? '', color: String(item.color), change, close }
+          // The ticker keeps the tooltip short; the legend shows the full names
+          return { label: lines[item.seriesIndex ?? 0].company.ticker, color: String(item.color), change, close }
         })
         return comparisonTooltipHtml(date, rows)
       },

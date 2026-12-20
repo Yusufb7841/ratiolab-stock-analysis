@@ -38,7 +38,7 @@ function PriceChart({ prices }: PriceChartProps) {
         // With trigger 'axis', ECharts passes a list with one entry per line; this chart has one line.
         const point = Array.isArray(params) ? params[0] : params
         const [date, close, change] = point.value as [string, number, number]
-        return priceTooltipHtml(date, close, change, firstDate)
+        return priceTooltipHtml(date, close, change)
       },
     },
     xAxis: {
