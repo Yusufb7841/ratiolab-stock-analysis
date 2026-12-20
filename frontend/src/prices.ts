@@ -37,3 +37,21 @@ export function priceChange(prices: PricePoint[]): number | null {
   }
   return prices[prices.length - 1].close / prices[0].close - 1
 }
+
+/** One point of an indexed price line: 100 = the price on the first day of the range. */
+export interface IndexPoint {
+  date: string
+  value: number
+}
+
+/**
+ * The prices as an index that starts at 100: every close divided by the first close, times 100.
+ * Companies with very different share prices can then be compared in one chart (all lines start at 100).
+ */
+export function indexToHundred(prices: PricePoint[]): IndexPoint[] {
+  if (prices.length === 0) {
+    return []
+  }
+  const base = prices[0].close
+  return prices.map((point) => ({ date: point.date, value: (point.close / base) * 100 }))
+}

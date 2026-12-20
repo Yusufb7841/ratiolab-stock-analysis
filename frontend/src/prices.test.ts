@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PRICE_RANGE, priceChange, pricesInRange, PRICE_RANGES } from './prices.ts'
+import { DEFAULT_PRICE_RANGE, indexToHundred, priceChange, pricesInRange, PRICE_RANGES } from './prices.ts'
 import type { PricePoint } from './types.ts'
 
 // Real Apple split-adjusted closes on the range start dates, plus the trading day before each start date
@@ -54,5 +54,38 @@ describe('price change', () => {
   it('is null with fewer than two prices', () => {
     expect(priceChange([])).toBeNull()
     expect(priceChange([apple[0]])).toBeNull()
+  })
+})
+
+// Real Microsoft split-adjusted closes at the start and end of the 1Y range
+const microsoft: PricePoint[] = [
+  { date: '2015-12-30', close: 56.310001 },
+  { date: '2016-12-30', close: 62.139999 },
+]
+
+describe('index to 100', () => {
+  it('starts every line at exactly 100, whatever the share price', () => {
+    expect(indexToHundred(pricesInRange(apple, '1Y'))[0]).toEqual({ date: '2015-12-30', value: 100 })
+    expect(indexToHundred(microsoft)[0].value).toBe(100)
+  })
+
+  it('shows the real 1-year development (Apple 107.92, Microsoft 110.35)', () => {
+    expect(indexToHundred(pricesInRange(apple, '1Y')).at(-1)?.value).toBeCloseTo(107.92, 2)
+    expect(indexToHundred(microsoft).at(-1)?.value).toBeCloseTo(110.35, 2)
+  })
+
+  it('goes below 100 when the price fell', () => {
+    // 2015-12-29 -> 2016-06-29: 108.74 -> 94.40
+    expect(indexToHundred([apple[3], apple[5]])[1].value).toBeCloseTo(86.81, 2)
+  })
+
+  it('agrees with the price change: last value = 100 × (1 + change)', () => {
+    const range = pricesInRange(apple, '5Y')
+    expect(indexToHundred(range).at(-1)?.value).toBeCloseTo(100 * (1 + (priceChange(range) as number)), 10)
+  })
+
+  it('keeps the dates and returns an empty list for no prices', () => {
+    expect(indexToHundred(microsoft).map((point) => point.date)).toEqual(['2015-12-30', '2016-12-30'])
+    expect(indexToHundred([])).toEqual([])
   })
 })
