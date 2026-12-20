@@ -2,6 +2,15 @@
 
 RatioLab is a web application for fundamental stock analysis. It shows financial metrics, price charts and comparisons for ten well-known S&P 500 companies, calculated from a public dataset. It was built as part of a bachelor's thesis.
 
+## Features
+
+- **Dashboard:** key numbers, a market map of the companies by sector (size: market cap, colour: price change) and top-3 lists, for a selectable fiscal year.
+- **Companies:** search, sector filter, fiscal-year selector, sortable table with key metrics and a 1-year price line; a star adds a company to the **watchlist** (saved in the browser).
+- **Company page:** price chart with time ranges, metrics for every fiscal year with the change against the previous year, statement charts, and for every value its calculation from the original data.
+- **Compare** up to three companies, **Rankings** by one metric, **Chart Explorer** with two freely chosen metrics.
+- **About Data:** source, licence, fiscal years per company, formulas and known limitations.
+- Light and dark mode.
+
 ## Requirements
 
 - Java 25
@@ -15,6 +24,8 @@ RatioLab is a web application for fundamental stock analysis. It shows financial
 3. **Frontend:** `cd frontend && npm install && npm run dev`, then open http://localhost:5173.
 
 To import the data again, delete the database with `docker compose down -v` and start again.
+
+**Other companies:** the companies are listed in `backend/src/main/resources/application.yml` (`ratiolab.tickers`). Add a ticker from the dataset there, delete the database and start again; the pages adapt by themselves. Companies need fundamentals in the dataset, and the four sector colours cover the four sectors used today.
 
 ## Tests
 
