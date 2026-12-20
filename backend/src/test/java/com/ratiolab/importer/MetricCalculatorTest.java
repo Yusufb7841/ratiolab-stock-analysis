@@ -21,6 +21,7 @@ class MetricCalculatorTest {
     private static final long REVENUE = 233_715_000_000L;
     private static final long PREVIOUS_REVENUE = 182_795_000_000L;
     private static final long NET_INCOME = 53_394_000_000L;
+    private static final long GROSS_PROFIT = 93_626_000_000L;
     private static final long TOTAL_EQUITY = 119_355_000_000L;
     private static final long CURRENT_ASSETS = 89_378_000_000L;
     private static final long CURRENT_LIABILITIES = 80_610_000_000L;
@@ -36,6 +37,7 @@ class MetricCalculatorTest {
     @Test
     void calculatesAppleFiscalYear2015() {
         assertEquals(0.228458, MetricCalculator.netMargin(NET_INCOME, REVENUE), DELTA);
+        assertEquals(0.400599, MetricCalculator.grossMargin(GROSS_PROFIT, REVENUE), DELTA);
         assertEquals(0.447355, MetricCalculator.roe(NET_INCOME, TOTAL_EQUITY), DELTA);
         assertEquals(1.108771, MetricCalculator.currentRatio(CURRENT_ASSETS, CURRENT_LIABILITIES), DELTA);
         assertEquals(0.538964, MetricCalculator.debtToEquity(LONG_TERM_DEBT, SHORT_TERM_DEBT, TOTAL_EQUITY), DELTA);

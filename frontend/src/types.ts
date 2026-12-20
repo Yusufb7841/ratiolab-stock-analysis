@@ -15,12 +15,14 @@ export interface FinancialYear {
   freeCashFlow: number | null
   estimatedMarketCap: number | null
   netMargin: number | null
+  grossMargin: number | null
   roe: number | null
   currentRatio: number | null
   debtToEquity: number | null
   peRatio: number | null
   revenueGrowth: number | null
   // calculation inputs
+  grossProfit: number | null
   currentAssets: number | null
   currentLiabilities: number | null
   longTermDebt: number | null

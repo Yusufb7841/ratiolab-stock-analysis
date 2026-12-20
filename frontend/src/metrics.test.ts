@@ -8,16 +8,16 @@ const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [
 ])
 
 describe('metrics', () => {
-  it('defines each of the 10 metrics once', () => {
-    expect(METRICS).toHaveLength(10)
-    expect(new Set(METRICS.map((m) => m.key)).size).toBe(10)
+  it('defines each of the 11 metrics once', () => {
+    expect(METRICS).toHaveLength(11)
+    expect(new Set(METRICS.map((m) => m.key)).size).toBe(11)
   })
 
   it('sorts the metrics into the groups size, performance and valuation', () => {
     expect(METRIC_GROUPS.map((g) => g.label)).toEqual(['Size', 'Performance', 'Valuation'])
     const keys = (group: 'size' | 'performance' | 'valuation') => metricsInGroup(group).map((m) => m.key)
     expect(keys('size')).toEqual(['estimatedMarketCap', 'revenue', 'netIncome', 'freeCashFlow'])
-    expect(keys('performance')).toEqual(['netMargin', 'roe', 'revenueGrowth', 'currentRatio', 'debtToEquity'])
+    expect(keys('performance')).toEqual(['netMargin', 'grossMargin', 'roe', 'revenueGrowth', 'currentRatio', 'debtToEquity'])
     expect(keys('valuation')).toEqual(['peRatio'])
   })
 

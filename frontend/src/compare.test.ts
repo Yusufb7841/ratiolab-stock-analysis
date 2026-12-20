@@ -56,7 +56,7 @@ describe('highlighting the better value', () => {
 
   it('uses the decided directions: only the five performance ratios can be highlighted', () => {
     const keys = (direction: number) => METRICS.filter((m) => m.direction === direction).map((m) => m.key)
-    expect(keys(1)).toEqual(['netMargin', 'roe', 'revenueGrowth', 'currentRatio'])
+    expect(keys(1)).toEqual(['netMargin', 'grossMargin', 'roe', 'revenueGrowth', 'currentRatio'])
     expect(keys(-1)).toEqual(['debtToEquity'])
     expect(keys(0)).toEqual(['estimatedMarketCap', 'revenue', 'netIncome', 'freeCashFlow', 'peRatio'])
   })

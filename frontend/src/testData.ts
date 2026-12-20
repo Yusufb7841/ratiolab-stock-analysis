@@ -4,8 +4,8 @@ import type { CompanySummary, FinancialYear } from './types.ts'
 // A fiscal year with every value empty; the tests fill in only what they need.
 const emptyYear: FinancialYear = {
   fiscalYear: 0, periodEnd: '', revenue: null, netIncome: null, totalAssets: null, totalLiabilities: null,
-  totalEquity: null, operatingCashFlow: null, freeCashFlow: null, estimatedMarketCap: null, netMargin: null, roe: null,
-  currentRatio: null, debtToEquity: null, peRatio: null, revenueGrowth: null, currentAssets: null, currentLiabilities: null,
+  totalEquity: null, operatingCashFlow: null, freeCashFlow: null, estimatedMarketCap: null, netMargin: null, grossMargin: null, roe: null,
+  currentRatio: null, debtToEquity: null, peRatio: null, revenueGrowth: null, grossProfit: null, currentAssets: null, currentLiabilities: null,
   longTermDebt: null, shortTermDebt: null, capitalExpenditures: null, eps: null, estimatedShares: null,
   valuationPrice: null, valuationDate: null,
 }

@@ -7,6 +7,7 @@ export type MetricKey =
   | 'revenue'
   | 'netIncome'
   | 'netMargin'
+  | 'grossMargin'
   | 'roe'
   | 'currentRatio'
   | 'debtToEquity'
@@ -95,6 +96,16 @@ export const METRICS: Metric[] = [
     meaning: 'How many cents of profit each dollar of sales produced.',
     formula: 'Net Income ÷ Total Revenue',
     howToRead: 'Higher is better. Compare companies in the same sector, because margins differ a lot between industries.',
+  },
+  {
+    key: 'grossMargin',
+    label: 'Gross margin',
+    kind: 'percent',
+    group: 'performance',
+    direction: 1,
+    meaning: 'How many cents of each dollar of sales are left after the direct costs of the products sold.',
+    formula: 'Gross Profit ÷ Total Revenue',
+    howToRead: 'Higher is better: more room to pay for research, marketing and administration. Compare within a sector.',
   },
   {
     key: 'roe',

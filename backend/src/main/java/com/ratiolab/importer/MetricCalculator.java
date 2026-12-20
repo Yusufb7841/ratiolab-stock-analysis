@@ -21,6 +21,10 @@ public final class MetricCalculator {
         return ratio(netIncome, revenue);
     }
 
+    public static Double grossMargin(Long grossProfit, Long revenue) {
+        return ratio(grossProfit, revenue);
+    }
+
     public static Double roe(Long netIncome, Long totalEquity) {
         return ratio(netIncome, totalEquity);
     }

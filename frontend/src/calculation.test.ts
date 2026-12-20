@@ -18,6 +18,8 @@ const apple2015 = year(2015, {
   valuationPrice: 114.709999,
   valuationDate: '2015-09-25',
   netMargin: 0.22845773698735639,
+  grossProfit: 93_626_000_000,
+  grossMargin: 0.4005990201741437,
   freeCashFlow: 70_019_000_000,
   debtToEquity: 0.5389635959951405,
   peRatio: 12.360991271551725,
@@ -92,5 +94,15 @@ describe('calculation details', () => {
     const years = [apple2014, apple2015]
     expect(previousYear(years, apple2015)).toBe(apple2014)
     expect(previousYear(years, apple2014)).toBeNull()
+  })
+
+  it('shows gross profit and revenue for the gross margin', () => {
+    const calc = calculation('grossMargin', apple2015, apple2014)
+    expect(calc.formula).toBe('Gross Profit ÷ Total Revenue')
+    expect(calc.inputs).toEqual([
+      { label: 'Gross Profit', text: '$93.6B' },
+      { label: 'Total Revenue', text: '$233.7B' },
+    ])
+    expect(calc.result).toBe('40.1%')
   })
 })

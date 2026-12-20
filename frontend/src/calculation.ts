@@ -98,6 +98,13 @@ export function calculation(key: MetricKey, year: FinancialYear, previous: Finan
         { label: 'Total Revenue', value: year.revenue, denominator: true },
       ]
       break
+    case 'grossMargin':
+      inputs = [money('Gross Profit', year.grossProfit), money('Total Revenue', year.revenue)]
+      checked = [
+        { label: 'Gross Profit', value: year.grossProfit },
+        { label: 'Total Revenue', value: year.revenue, denominator: true },
+      ]
+      break
     case 'roe':
       inputs = [money('Net Income', year.netIncome), money('Total Equity', year.totalEquity)]
       checked = [

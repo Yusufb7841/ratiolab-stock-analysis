@@ -42,6 +42,7 @@ public class FinancialYear {
     private Long freeCashFlow;
     private Long estimatedMarketCap;
     private Double netMargin;
+    private Double grossMargin;
     private Double roe;
     private Double currentRatio;
     private Double debtToEquity;
@@ -49,6 +50,7 @@ public class FinancialYear {
     private Double revenueGrowth;
 
     // calculation inputs
+    private Long grossProfit;
     private Long currentAssets;
     private Long currentLiabilities;
     private Long longTermDebt;
@@ -151,6 +153,22 @@ public class FinancialYear {
 
     public Double getNetMargin() {
         return netMargin;
+    }
+
+    public Double getGrossMargin() {
+        return grossMargin;
+    }
+
+    public void setGrossMargin(Double grossMargin) {
+        this.grossMargin = grossMargin;
+    }
+
+    public Long getGrossProfit() {
+        return grossProfit;
+    }
+
+    public void setGrossProfit(Long grossProfit) {
+        this.grossProfit = grossProfit;
     }
 
     public void setNetMargin(Double netMargin) {

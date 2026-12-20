@@ -129,6 +129,7 @@ public class DataImporter implements ApplicationRunner {
         year.setTotalEquity(CsvReader.parseLong(row.get("Total Equity")));
         year.setOperatingCashFlow(CsvReader.parseLong(row.get("Net Cash Flow-Operating")));
 
+        year.setGrossProfit(CsvReader.parseLong(row.get("Gross Profit")));
         year.setCurrentAssets(CsvReader.parseLong(row.get("Total Current Assets")));
         year.setCurrentLiabilities(CsvReader.parseLong(row.get("Total Current Liabilities")));
         year.setLongTermDebt(CsvReader.parseLong(row.get("Long-Term Debt")));
@@ -144,6 +145,7 @@ public class DataImporter implements ApplicationRunner {
         }
 
         year.setNetMargin(MetricCalculator.netMargin(year.getNetIncome(), year.getRevenue()));
+        year.setGrossMargin(MetricCalculator.grossMargin(year.getGrossProfit(), year.getRevenue()));
         year.setRoe(MetricCalculator.roe(year.getNetIncome(), year.getTotalEquity()));
         year.setCurrentRatio(MetricCalculator.currentRatio(year.getCurrentAssets(), year.getCurrentLiabilities()));
         year.setDebtToEquity(MetricCalculator.debtToEquity(year.getLongTermDebt(), year.getShortTermDebt(), year.getTotalEquity()));
