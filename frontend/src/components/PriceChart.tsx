@@ -69,12 +69,15 @@ function PriceChart({ prices }: PriceChartProps) {
   return (
     <div className="panel">
       <div className="chart-header">
-        <p className="price-change">
-          {change !== null && <ChangeLabel change={change} />}{' '}
-          <span className="muted">
-            {formatDate(firstDate)} – {formatDate(lastDate)}
-          </span>
-        </p>
+        <div>
+          <h2 className="panel-title">Share price</h2>
+          <p className="panel-subtitle price-change">
+            {change !== null && <ChangeLabel change={change} />}{' '}
+            <span className="muted">
+              {formatDate(firstDate)} – {formatDate(lastDate)}
+            </span>
+          </p>
+        </div>
         <RangeButtons value={range} onChange={setRange} />
       </div>
       <Chart option={chartOption} height={300} />

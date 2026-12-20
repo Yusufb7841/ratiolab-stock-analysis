@@ -98,6 +98,7 @@ h2 {
 .nav-link {
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 40px;
   padding: 0 12px;
   border-radius: 8px;
@@ -105,6 +106,12 @@ h2 {
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
+}
+
+.nav-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 .nav-link:hover {
@@ -317,7 +324,7 @@ h2 {
 }
 
 .company-meta {
-  margin: 4px 0 0;
+  margin: 4px 0 20px;
 }
 
 /* The date under the fiscal year in a column header */
@@ -744,6 +751,13 @@ h2 {
   font-size: 13px;
 }
 
+/* Cards one below the other in a page section (e.g. the two charts on Compare) keep a gap between them */
+section > .panel + .panel,
+section > .footnote + .panel,
+section > .stat-tiles + .panel {
+  margin-top: 24px;
+}
+
 /* A white box around a chart */
 .panel {
   padding: 16px;
@@ -993,7 +1007,7 @@ h2 {
   border-radius: 2px;
 }
 
-/* Stat tiles: three key numbers in white cards above the map */
+/* Stat tiles: key numbers in small white cards (Dashboard and the top of a company page) */
 .stat-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMetric, formatMetricAxis, METRIC_GROUPS, METRICS, metricsInGroup, metricValue } from './metrics.ts'
+import { formatMetric, formatMetricAxis, latestValue, METRIC_GROUPS, METRICS, metricsInGroup, metricValue } from './metrics.ts'
 import { company, year } from './testData.ts'
 
 const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [
@@ -50,5 +50,17 @@ describe('metrics', () => {
     expect(formatMetricAxis('percent', 0.2)).toBe('20%')
     expect(formatMetricAxis('growth', 0.1)).toBe('+10%')
     expect(formatMetricAxis('ratio', 1.5)).toBe('1.5')
+  })
+})
+
+describe('latest value', () => {
+  it('takes the newest fiscal year that has a value (Intel: no market cap in FY2016)', () => {
+    const years = [
+      year(2015, { estimatedMarketCap: 165.8e9, netMargin: 0.206 }),
+      year(2016, { estimatedMarketCap: null, netMargin: 0.174 }),
+    ]
+    expect(latestValue(years, 'netMargin')).toEqual({ fiscalYear: 2016, value: 0.174 })
+    expect(latestValue(years, 'estimatedMarketCap')).toEqual({ fiscalYear: 2015, value: 165.8e9 })
+    expect(latestValue(years, 'peRatio')).toBeNull()
   })
 })

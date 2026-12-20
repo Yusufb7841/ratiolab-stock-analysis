@@ -76,7 +76,6 @@ function ComparePage() {
         N/A: not available in the dataset.
       </p>
 
-      <h2>Price performance</h2>
       {/* A new key when the picks change: the chart starts fresh and loads the prices of the new companies. */}
       <PerformanceChart
         key={picked.map((company) => company.ticker).join(',')}
@@ -85,7 +84,6 @@ function ComparePage() {
         onRangeChange={setRange}
       />
 
-      <h2>Metric history</h2>
       <MetricHistoryChart companies={picked} />
     </section>
   )

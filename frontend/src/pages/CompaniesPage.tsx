@@ -48,6 +48,7 @@ function CompaniesPage() {
   return (
     <section>
       <h1>Companies</h1>
+      <p className="page-intro">All ten companies with key metrics for the selected fiscal year.</p>
       <div className="controls">
         <SearchBox value={search} onChange={setSearch} />
         <SectorSelect sectors={sectorsOf(companies)} value={sector} onChange={setSector} />

@@ -55,6 +55,10 @@ function ExplorerPage() {
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />
       </div>
       <div className="panel">
+        <h2 className="panel-title">
+          {getMetric(yKey).label} vs {getMetric(xKey).label.toLowerCase()}, FY{fiscalYear}
+        </h2>
+        <p className="panel-subtitle muted">One dot per company, coloured by sector</p>
         <ExplorerChart
           points={points}
           sectors={sectorsOf(companies)}
@@ -68,7 +72,7 @@ function ExplorerPage() {
           </p>
         )}
       </div>
-      <p className="footnote">Each dot is one company, coloured by sector. Click a dot to open the company.</p>
+      <p className="footnote">Click a dot to open the company.</p>
     </section>
   )
 }

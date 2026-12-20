@@ -74,9 +74,12 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
   return (
     <div className="panel">
       <div className="chart-header">
-        <p className="price-change muted">
-          <MetricName metricKey={metricKey} /> per fiscal year
-        </p>
+        <div>
+          <h2 className="panel-title">Metric history</h2>
+          <p className="panel-subtitle muted">
+            <MetricName metricKey={metricKey} /> per fiscal year
+          </p>
+        </div>
         <MetricSelect value={metricKey} onChange={setMetricKey} />
       </div>
       <Chart option={chartOption} height={300} />
