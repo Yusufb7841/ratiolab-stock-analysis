@@ -2,7 +2,8 @@ import { format, type EChartsOption } from 'echarts'
 import { useEffect, useState } from 'react'
 import { fetchPrices } from '../api.ts'
 import { cssColor } from '../colors.ts'
-import { indexToHundred, pricesInRange, type PriceRange } from '../prices.ts'
+import { formatPercent, formatPercentAxis, formatPrice } from '../format.ts'
+import { changeSinceStart, pricesInRange, type PriceRange } from '../prices.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
@@ -17,7 +18,8 @@ interface PerformanceChartProps {
 const CHART_HEIGHT = 320
 
 /**
- * Price performance of the picked companies: every line starts at 100 on the first day of the range.
+ * Price performance of the picked companies: every line shows the change since the first day of the range,
+ * so all lines start at 0 %. The tooltip also shows the real price.
  * The page gives this component a new key when the picks change, so it starts fresh and loads their prices.
  */
 function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartProps) {
@@ -53,24 +55,26 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     ? companies.map((company, position) => ({
         company,
         color: cssColor(`--c${position + 1}`),
-        points: indexToHundred(pricesInRange(prices[position], range)),
+        points: changeSinceStart(pricesInRange(prices[position], range)),
       }))
     : []
   const startDate = lines[0]?.points[0]?.date
 
   const chartOption: EChartsOption = {
-    grid: { left: 8, right: 16, top: 36, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
+    // Room on the right for the labels at the end of the lines
+    grid: { left: 8, right: 84, top: 36, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 3, textStyle: { color: cssColor('--muted') } },
-    // One tooltip per day with the value of every company
+    // One tooltip per day: the change since the start and the real price of every company
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
         const list = Array.isArray(params) ? params : [params]
-        const date = (list[0].value as [string, number])[0]
+        const date = (list[0].value as [string, number, number])[0]
         const rows = list.map((item) => {
-          const value = (item.value as [string, number])[1]
+          const [, change, close] = item.value as [string, number, number]
           // Company names are data, so they are escaped before they go into the tooltip's HTML.
-          return `${item.marker} ${format.encodeHTML(item.seriesName ?? '')}: <strong>${value.toFixed(1)}</strong>`
+          const name = format.encodeHTML(item.seriesName ?? '')
+          return `${item.marker} ${name}: <strong>${formatPercent(change, true)}</strong> · ${formatPrice(close)}`
         })
         return [date, ...rows].join('<br>')
       },
@@ -83,17 +87,26 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     yAxis: {
       type: 'value',
       scale: true,
-      axisLabel: { color: cssColor('--muted') },
+      axisLabel: { color: cssColor('--muted'), formatter: formatPercentAxis },
       splitLine: { lineStyle: { color: cssColor('--border') } },
     },
     series: lines.map((line, position) => ({
       type: 'line',
       name: line.company.name,
-      data: line.points.map((point) => [point.date, point.value]),
+      // [date, change, real price]; the chart uses the first two, the tooltip all three
+      data: line.points.map((point) => [point.date, point.change, point.close]),
       showSymbol: false,
       lineStyle: { width: 2, color: line.color },
       itemStyle: { color: line.color },
-      // A dashed line at 100, the common starting point (drawn once)
+      // A label at the end of the line, e.g. "AAPL +7.9%"; labels that would overlap are moved apart.
+      endLabel: {
+        show: true,
+        color: cssColor('--text'),
+        fontSize: 11,
+        formatter: (params) => `${line.company.ticker} ${formatPercent((params.value as [string, number])[1], true)}`,
+      },
+      labelLayout: { moveOverlap: 'shiftY' },
+      // A dashed line at 0 %, the common starting point (drawn once)
       markLine:
         position === 0
           ? {
@@ -101,7 +114,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
               symbol: 'none',
               label: { show: false },
               lineStyle: { color: cssColor('--muted'), type: 'dashed', width: 1 },
-              data: [{ yAxis: 100 }],
+              data: [{ yAxis: 0 }],
             }
           : undefined,
     })),
@@ -110,7 +123,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
   return (
     <div className="panel">
       <div className="chart-header">
-        <p className="price-change muted">{startDate ? `All lines start at 100 on ${startDate}` : 'Loading prices…'}</p>
+        <p className="price-change muted">{startDate ? `Change since ${startDate}` : 'Loading prices…'}</p>
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
       {prices ? <Chart option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
