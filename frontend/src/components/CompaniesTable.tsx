@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
+import { priceChangeIn, yearPrices } from '../prices.ts'
 import type { CompanySummary } from '../types.ts'
 import SortableHeader from './SortableHeader.tsx'
+import Sparkline from './Sparkline.tsx'
 import WatchButton from './WatchButton.tsx'
 
 // The key metrics shown as columns
@@ -29,10 +31,11 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onTogg
               <span className="visually-hidden">Watchlist</span>
             </th>
             <SortableHeader label="Company" sortKey="name" sort={sort} onSort={onSort} />
-            <SortableHeader label="Sector" sortKey="sector" sort={sort} onSort={onSort} />
             {COLUMNS.map((key) => (
               <SortableHeader key={key} label={getMetric(key).label} sortKey={key} sort={sort} onSort={onSort} numeric />
             ))}
+            {/* The price during the calendar year of the selected fiscal year, like on the Dashboard */}
+            <SortableHeader label={`Price ${fiscalYear}`} sortKey="priceChange" sort={sort} onSort={onSort} numeric />
           </tr>
         </thead>
         <tbody>
@@ -49,9 +52,11 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onTogg
                 <Link to={`/companies/${company.ticker}`} className="company-link">
                   {company.name}
                 </Link>
-                <span className="ticker">{company.ticker}</span>
+                {/* Ticker and sector under the name: a separate sector column made the table too wide */}
+                <span className="ticker">
+                  {company.ticker} · {company.sector}
+                </span>
               </td>
-              <td className="muted">{company.sector}</td>
               {COLUMNS.map((key) => {
                 const value = metricValue(company, fiscalYear, key)
                 return (
@@ -60,6 +65,9 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onTogg
                   </td>
                 )
               })}
+              <td className="num">
+                <Sparkline values={yearPrices(company, fiscalYear)} change={priceChangeIn(company, fiscalYear)} />
+              </td>
             </tr>
           ))}
         </tbody>

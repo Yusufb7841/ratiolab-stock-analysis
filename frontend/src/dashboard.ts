@@ -2,6 +2,7 @@
 // Plain functions, so they can be tested without React.
 import { sectorsOf } from './companyList.ts'
 import { metricValue } from './metrics.ts'
+import { priceChangeIn } from './prices.ts'
 import { rankCompanies, type RankedCompany } from './rankings.ts'
 import type { CompanySummary } from './types.ts'
 
@@ -27,11 +28,6 @@ export function changeShade(change: number): ChangeShade {
   if (change >= 0) return 'pos-light'
   if (change > -STRONG_CHANGE) return 'neg-light'
   return 'neg-strong'
-}
-
-/** The price change of a company during one calendar year, null if there is none. */
-export function priceChangeIn(company: CompanySummary, year: number): number | null {
-  return company.priceChanges[year] ?? null
 }
 
 export interface MapCompany {

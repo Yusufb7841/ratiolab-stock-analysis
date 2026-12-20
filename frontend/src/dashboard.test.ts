@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bestPriceChanges, changeShade, dashboardStats, largestCompanies, marketMap, priceChangeIn } from './dashboard.ts'
+import { bestPriceChanges, changeShade, dashboardStats, largestCompanies, marketMap } from './dashboard.ts'
+import { priceChangeIn } from './prices.ts'
 import { company, year } from './testData.ts'
 
 // Real FY2015 market caps (rounded) and price changes during 2015 and 2014

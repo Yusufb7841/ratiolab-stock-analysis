@@ -47,6 +47,11 @@ export interface CompanySummary extends Company {
    * 2015, split-adjusted). A year without a value is missing (JSON object keys are text, e.g. "2015").
    */
   priceChanges: Partial<Record<number, number>>
+  /**
+   * The split-adjusted close on the last trading day of each week, per calendar year, e.g. { 2015: [109.33, …, 105.26] }.
+   * The last value of a year is its last trading day. Used for the sparklines.
+   */
+  weeklyCloses: Partial<Record<number, number[]>>
   financialYears: FinancialYear[]
 }
 

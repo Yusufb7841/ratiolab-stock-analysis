@@ -1,5 +1,24 @@
-// Time ranges and price change for the price charts. Plain functions, so they can be tested without React.
-import type { PricePoint } from './types.ts'
+// Time ranges and price changes for the price charts and sparklines. Plain functions, so they can be tested without React.
+import type { CompanySummary, PricePoint } from './types.ts'
+
+/** The price change of a company during one calendar year (sent by the backend), null if there is none. */
+export function priceChangeIn(company: CompanySummary, year: number): number | null {
+  return company.priceChanges[year] ?? null
+}
+
+/**
+ * The weekly closes for the sparkline of one calendar year, starting with the last close of the year before: the line
+ * then starts exactly where the price change is measured from, so its direction always matches the ▲/▼ next to it.
+ * Null if either year is missing.
+ */
+export function yearPrices(company: CompanySummary, year: number): number[] | null {
+  const yearBefore = company.weeklyCloses[year - 1]
+  const thisYear = company.weeklyCloses[year]
+  if (!yearBefore || !thisYear || yearBefore.length === 0 || thisYear.length === 0) {
+    return null
+  }
+  return [yearBefore[yearBefore.length - 1], ...thisYear]
+}
 
 export type PriceRange = '1M' | '6M' | '1Y' | '5Y' | 'Max'
 

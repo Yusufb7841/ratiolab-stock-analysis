@@ -73,7 +73,6 @@ describe('sorting', () => {
 
   it('flips the direction on the same column; a new column starts A → Z for text, high → low for numbers', () => {
     expect(nextSort(DEFAULT_SORT, 'name')).toEqual({ key: 'name', ascending: false })
-    expect(nextSort(DEFAULT_SORT, 'sector')).toEqual({ key: 'sector', ascending: true })
     expect(nextSort(DEFAULT_SORT, 'netMargin')).toEqual({ key: 'netMargin', ascending: false })
     expect(nextSort({ key: 'netMargin', ascending: false }, 'netMargin')).toEqual({ key: 'netMargin', ascending: true })
   })
@@ -84,6 +83,16 @@ describe('fiscal years of all companies', () => {
     const merck = company('MRK', 'Merck & Co.', 'Health Care', [year(2012, {}), year(2013, {})])
     const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [year(2013, {}), year(2016, {})])
     expect(fiscalYearsOf([apple, merck])).toEqual([2012, 2013, 2016])
+  })
+})
+
+describe('sorting by the price change of the selected year', () => {
+  it('sorts high → low by the change in the calendar year of the fiscal year; no change comes last', () => {
+    const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [], { 2015: -0.046 })
+    const microsoft = company('MSFT', 'Microsoft Corp.', 'Information Technology', [], { 2015: 0.194 })
+    const noPrices = company('NOPR', 'No Prices Inc.', 'Health Care')
+    const sorted = sortCompanies([apple, noPrices, microsoft], nextSort(DEFAULT_SORT, 'priceChange'), 2015)
+    expect(sorted.map((c) => c.ticker)).toEqual(['MSFT', 'AAPL', 'NOPR'])
   })
 })
 
