@@ -1,6 +1,6 @@
 // One definition per metric. Tables, rankings, charts and highlighting all read from here.
 import { formatMoney, formatMoneyAxis, formatPercent, formatPercentAxis, formatRatio } from './format.ts'
-import type { CompanySummary } from './types.ts'
+import type { CompanySummary, FinancialYear } from './types.ts'
 
 export type MetricKey =
   | 'estimatedMarketCap'
@@ -169,6 +169,23 @@ export function getMetric(key: MetricKey): Metric {
 export function metricValue(company: CompanySummary, fiscalYear: number, key: MetricKey): number | null {
   const year = company.financialYears.find((y) => y.fiscalYear === fiscalYear)
   return year ? year[key] : null
+}
+
+/**
+ * The value of one metric in the newest fiscal year that has one, e.g. Intel's market cap: FY2016 is N/A,
+ * so FY2015 is used. Null if no year has a value. `financialYears` must be sorted by year.
+ */
+export function latestValue(
+  financialYears: FinancialYear[],
+  key: MetricKey,
+): { fiscalYear: number; value: number } | null {
+  for (let i = financialYears.length - 1; i >= 0; i--) {
+    const value = financialYears[i][key]
+    if (value !== null) {
+      return { fiscalYear: financialYears[i].fiscalYear, value }
+    }
+  }
+  return null
 }
 
 export function formatMetric(kind: MetricKind, value: number | null): string {

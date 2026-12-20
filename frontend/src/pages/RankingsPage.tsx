@@ -68,6 +68,10 @@ function RankingsPage() {
 
       <div className="rank-grid">
         <div className="panel">
+          <h2 className="panel-title">
+            {metric.label}, FY{fiscalYear}
+          </h2>
+          <p className="panel-subtitle muted">{highFirst ? 'Highest value first' : 'Lowest value first'}</p>
           <RankingChart metric={metric} ranked={ranking.ranked} onSelect={(ticker) => navigate(`/companies/${ticker}`)} />
           {ranking.missing.length > 0 && (
             <p className="footnote">

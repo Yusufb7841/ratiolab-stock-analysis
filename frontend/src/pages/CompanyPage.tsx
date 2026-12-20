@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
+import ChangeLabel from '../components/ChangeLabel.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
+import { formatPrice } from '../format.ts'
+import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics.ts'
+import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
 
@@ -85,7 +89,7 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
         {company.subIndustry && ` · ${company.subIndustry}`}
       </p>
 
-      <h2>Price</h2>
+      <CompanyTiles financialYears={financialYears} prices={prices} />
       <PriceChart prices={prices} />
 
       <h2>Metrics by fiscal year</h2>
@@ -108,3 +112,39 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
 }
 
 export default CompanyPage
+
+/** The metrics shown as tiles at the top of a company page, each from the newest fiscal year that has a value. */
+const TILE_METRICS: MetricKey[] = ['estimatedMarketCap', 'netMargin', 'peRatio']
+
+/**
+ * Key numbers at the top of the company page, styled like the Dashboard tiles: the last share price (its date is in
+ * the price chart right below), then three metrics.
+ */
+function CompanyTiles({ financialYears, prices }: { financialYears: FinancialYear[]; prices: PricePoint[] }) {
+  const lastPrice = prices.length > 0 ? prices[prices.length - 1] : null
+  // The same change as the price chart shows for its default range (1Y)
+  const yearChange = priceChange(pricesInRange(prices, '1Y'))
+  return (
+    <div className="stat-tiles">
+      {lastPrice && (
+        <div className="stat-tile">
+          <p className="stat-label">Share price</p>
+          <p className="stat-value">{formatPrice(lastPrice.close)}</p>
+          <p className="stat-note">{yearChange !== null && <ChangeLabel change={yearChange} />} over 1 year</p>
+        </div>
+      )}
+      {TILE_METRICS.map((key) => {
+        const metric = getMetric(key)
+        const latest = latestValue(financialYears, key)
+        return (
+          <div key={key} className="stat-tile">
+            <p className="stat-label">{metric.label}</p>
+            <p className="stat-value">{formatMetric(metric.kind, latest ? latest.value : null)}</p>
+            <p className="stat-note">{latest ? `FY${latest.fiscalYear}` : 'Not available in the dataset'}</p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+

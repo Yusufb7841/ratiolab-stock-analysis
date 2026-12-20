@@ -37,7 +37,7 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableP
                 </Link>
                 <span className="ticker">{company.ticker}</span>
               </td>
-              <td className="muted wrap">{company.sector}</td>
+              <td className="muted">{company.sector}</td>
               {COLUMNS.map((key) => {
                 const value = metricValue(company, fiscalYear, key)
                 return (

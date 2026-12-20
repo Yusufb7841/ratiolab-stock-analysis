@@ -38,8 +38,13 @@ function Chart({ option, height, onClick }: ChartProps) {
   // Draw again whenever the option changes, e.g. after a click on another time range.
   // No animation: ECharts would otherwise morph the old chart into the new one, and the in-between
   // shapes show values that never existed (seen as stray lines in the price chart).
+  // Every chart also uses the font of the page (ECharts would otherwise use a plain "sans-serif").
   useEffect(() => {
-    chartRef.current?.setOption({ animation: false, aria: { enabled: true }, ...option }, { notMerge: true })
+    const fontFamily = getComputedStyle(document.documentElement).fontFamily
+    chartRef.current?.setOption(
+      { animation: false, aria: { enabled: true }, textStyle: { fontFamily }, ...option },
+      { notMerge: true },
+    )
   }, [option])
 
   // Clicks on a data point reach the page through onClick (connected again when the function changes).

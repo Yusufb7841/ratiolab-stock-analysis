@@ -57,7 +57,7 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
       symbolSize: 12,
       itemStyle: { color: cssColor(`--c${index + 1}`), borderColor: cssColor('--surface'), borderWidth: 2 },
       // The ticker next to each dot; labels that would overlap are moved apart
-      label: { show: true, position: 'right', formatter: '{b}', color: cssColor('--text'), fontSize: 11 },
+      label: { show: true, position: 'right', formatter: '{b}', color: cssColor('--text'), fontSize: 12 },
       labelLayout: { moveOverlap: 'shiftY' },
       cursor: 'pointer',
     })),

@@ -102,7 +102,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
       endLabel: {
         show: true,
         color: cssColor('--text'),
-        fontSize: 11,
+        fontSize: 12,
         formatter: (params) => `${line.company.ticker} ${formatPercent((params.value as [string, number])[1], true)}`,
       },
       labelLayout: { moveOverlap: 'shiftY' },
@@ -123,7 +123,12 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
   return (
     <div className="panel">
       <div className="chart-header">
-        <p className="price-change muted">{startDate ? `Change since ${formatDate(startDate)}` : 'Loading prices…'}</p>
+        <div>
+          <h2 className="panel-title">Price performance</h2>
+          <p className="panel-subtitle muted">
+            {startDate ? `Change since ${formatDate(startDate)}` : 'Loading prices…'}
+          </p>
+        </div>
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
       {prices ? <Chart option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
