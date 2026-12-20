@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatChange, formatDate, formatMoney, formatMoneyShort, formatMoneyAxis, formatPercent, formatPercentAxis, formatPrice, formatRatio } from './format.ts'
+import { formatChange, formatDate, formatMoney, formatMoneyShort, formatShares, formatMoneyAxis, formatPercent, formatPercentAxis, formatPrice, formatRatio } from './format.ts'
 
 // Apple FY2015, unrounded values as they come from the API
 describe('format', () => {
@@ -64,5 +64,10 @@ describe('format', () => {
   it('shows big totals in short form', () => {
     expect(formatMoneyShort(2_276_360_507_470)).toBe('$2.28T')
     expect(formatMoneyShort(660_002_767_953)).toBe('$660B')
+  })
+
+  it('shows a number of shares in billions', () => {
+    expect(formatShares(5_753_663_793.1)).toBe('5.75B')
+    expect(formatShares(null)).toBe('N/A')
   })
 })
