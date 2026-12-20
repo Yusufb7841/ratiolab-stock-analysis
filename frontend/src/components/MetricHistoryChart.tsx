@@ -6,7 +6,7 @@ import { formatMetric, formatMetricAxis, getMetric, type MetricKey } from '../me
 import { historyTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary } from '../types.ts'
 import Chart from './Chart.tsx'
-import MetricInfo from './MetricInfo.tsx'
+import MetricName from './MetricName.tsx'
 import MetricSelect from './MetricSelect.tsx'
 
 interface MetricHistoryChartProps {
@@ -75,8 +75,7 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
     <div className="panel">
       <div className="chart-header">
         <p className="price-change muted">
-          {metric.label} per fiscal year
-          <MetricInfo metricKey={metricKey} />
+          <MetricName metricKey={metricKey} /> per fiscal year
         </p>
         <MetricSelect value={metricKey} onChange={setMetricKey} />
       </div>

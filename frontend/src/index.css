@@ -463,29 +463,27 @@ h2 {
   border-radius: 999px;
 }
 
-/* The ⓘ next to a metric name */
-.info-button {
-  width: 18px;
-  height: 18px;
-  margin-left: 6px;
+/* A metric name that opens its explanation: a faint dotted underline shows there is more to see */
+.metric-name {
   padding: 0;
-  font: italic 700 11px/16px Georgia, 'Times New Roman', serif;
-  color: var(--muted);
-  vertical-align: 1px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 50%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
   cursor: pointer;
 }
 
-.info-button:hover,
-.info-button:focus-visible {
+.metric-name:hover,
+.metric-name:focus-visible {
   color: var(--accent);
-  border-color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
-/* The card the ⓘ opens. It sits in the browser's top layer, centred on the screen; the text styles are reset,
-   because the card would otherwise inherit them from where the ⓘ is (e.g. a small grey table header). */
+/* The card a metric name opens. It sits in the browser's top layer, centred on the screen; the text styles are reset,
+   because the card would otherwise inherit them from where the name is (e.g. a grey header line). */
 .metric-info-card {
   width: min(380px, calc(100vw - 32px));
   padding: 18px 20px;

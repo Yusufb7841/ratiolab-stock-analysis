@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { bestPositions } from '../compare.ts'
 import { formatMetric, METRIC_GROUPS, metricsInGroup, metricValue } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
-import MetricInfo from './MetricInfo.tsx'
+import MetricName from './MetricName.tsx'
 
 interface CompareMatrixProps {
   /** The picked companies in dropdown order */
@@ -71,8 +71,7 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
                     return (
                       <tr key={metric.key}>
                         <td>
-                          {metric.label}
-                          <MetricInfo metricKey={metric.key} />
+                          <MetricName metricKey={metric.key} />
                           {metric.direction === -1 && <span className="metric-hint">lower is better</span>}
                         </td>
                         {values.map((value, position) => {

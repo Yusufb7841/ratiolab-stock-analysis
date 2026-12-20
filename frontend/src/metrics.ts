@@ -30,7 +30,7 @@ export interface Metric {
    * and a low or high P/E can mean good or bad.
    */
   direction: 1 | -1 | 0
-  /** The explanation behind the ⓘ and on the Rankings page */
+  /** The explanation that opens when the metric name is clicked, and on the Rankings page */
   meaning: string
   /** How the value is calculated, with the column names of fundamentals.csv */
   formula: string
