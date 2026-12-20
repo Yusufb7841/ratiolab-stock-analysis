@@ -62,7 +62,7 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
       <p className="page-intro">
         {onlyWatched
           ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'
-          : 'All ten companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
+          : 'All eleven companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
       </p>
       <div className="controls">
         {!onlyWatched && <SearchBox value={search} onChange={setSearch} />}

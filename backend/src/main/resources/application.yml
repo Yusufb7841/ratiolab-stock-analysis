@@ -12,4 +12,4 @@ spring:
 
 ratiolab:
   data-dir: ../data
-  tickers: [AAPL, MSFT, INTC, CSCO, WMT, COST, DIS, SBUX, PFE, MRK]
+  tickers: [AAPL, MSFT, INTC, CSCO, WMT, COST, DIS, SBUX, PFE, MRK, UPS]

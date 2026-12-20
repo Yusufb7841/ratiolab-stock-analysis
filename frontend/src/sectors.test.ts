@@ -7,6 +7,7 @@ describe('sector colours and badges', () => {
     expect(sectorColor('Consumer Staples')).toBe('--c2')
     expect(sectorColor('Health Care')).toBe('--c3')
     expect(sectorColor('Information Technology')).toBe('--c4')
+    expect(sectorColor('Industrials')).toBe('--c5')
   })
 
   it('uses grey for a sector that is not in the list', () => {

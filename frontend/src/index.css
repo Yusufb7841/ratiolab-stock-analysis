@@ -28,6 +28,8 @@
   /* Fourth colour, for the four sectors in the Chart Explorer. Checked against all pairs (in a scatter chart any two
      colours can sit side by side): worst colour-blind ΔE 10.7, normal vision 19; darker violets failed against blue. */
   --c4: #9e77ed;
+  /* Fifth sector colour (Industrials), checked against the four others in both themes */
+  --c5: #8b2f52;
   /* The filled star of a company on the watchlist (contrast 3.3:1 on white, enough for an icon) */
   --star: #dc6803;
 
@@ -62,6 +64,7 @@
   --c2: #e0712c;
   --c3: #16b39a;
   --c4: #9e88da;
+  --c5: #a54769;
   --star: #fdb022;
 }
 

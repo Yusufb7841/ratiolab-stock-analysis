@@ -49,7 +49,7 @@ function RankingsPage() {
   return (
     <section>
       <h1>Rankings</h1>
-      <p className="page-intro">All ten companies ordered by one metric.</p>
+      <p className="page-intro">All eleven companies ordered by one metric.</p>
       <div className="controls">
         <MetricSelect value={metricKey} onChange={setMetricKey} />
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />

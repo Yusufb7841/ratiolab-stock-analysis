@@ -6,6 +6,7 @@ const SECTOR_COLORS: Record<string, string> = {
   'Consumer Staples': '--c2', // orange
   'Health Care': '--c3', // teal
   'Information Technology': '--c4', // violet
+  Industrials: '--c5', // raspberry
 }
 
 /** The CSS variable of a sector's colour; a sector not in the list gets the neutral grey. */
