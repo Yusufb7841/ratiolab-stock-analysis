@@ -23,6 +23,12 @@ export function filterCompanies(companies: CompanySummary[], search: string, sec
   return companies.filter((company) => matchesSearch(company, search) && (sector === '' || company.sector === sector))
 }
 
+/** Every fiscal year that any company has, in order (for the coverage table on the About Data page). */
+export function fiscalYearsOf(companies: CompanySummary[]): number[] {
+  const years = new Set(companies.flatMap((company) => company.financialYears.map((year) => year.fiscalYear)))
+  return [...years].sort((a, b) => a - b)
+}
+
 /** Each sector once, in alphabetical order (for the sector dropdown). */
 export function sectorsOf(companies: CompanySummary[]): string[] {
   return [...new Set(companies.map((company) => company.sector))].sort()

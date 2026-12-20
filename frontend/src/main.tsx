@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import './index.css'
 import App from './App.tsx'
+import AboutPage from './pages/AboutPage.tsx'
 import CompaniesPage from './pages/CompaniesPage.tsx'
 import CompanyPage from './pages/CompanyPage.tsx'
 import ComparePage from './pages/ComparePage.tsx'
@@ -25,6 +26,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="compare" element={<ComparePage />} />
           <Route path="explore" element={<ExplorerPage />} />
           <Route path="watchlist" element={<CompaniesPage key="watchlist" onlyWatched />} />
+          <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
