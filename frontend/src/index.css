@@ -27,6 +27,8 @@
   /* Fourth colour, for the four sectors in the Chart Explorer. Checked against all pairs (in a scatter chart any two
      colours can sit side by side): worst colour-blind ΔE 10.7, normal vision 19; darker violets failed against blue. */
   --c4: #9e77ed;
+  /* The filled star of a company on the watchlist (contrast 3.3:1 on white, enough for an icon) */
+  --star: #dc6803;
 
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
@@ -112,6 +114,20 @@ h2 {
   flex: none;
   width: 18px;
   height: 18px;
+}
+
+/* The number of companies on the watchlist, at the right end of its link */
+.nav-count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 999px;
 }
 
 .nav-link:hover {
@@ -325,6 +341,15 @@ h2 {
 
 .company-meta {
   margin: 4px 0 20px;
+}
+
+/* Company name on the left, the watchlist button on the right */
+.company-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* The date under the fiscal year in a column header */
@@ -1050,3 +1075,54 @@ section > .stat-tiles + .panel {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Watchlist star: ☆ grey when the company is not on the list, ★ orange when it is.
+   Pressing it shrinks it a little, so the click feels answered. */
+.watch-button {
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+
+.watch-button:hover,
+.watch-button.watched {
+  color: var(--star);
+}
+
+.watch-button:active {
+  transform: scale(0.94);
+}
+
+/* The button with text on the company page */
+.watch-button.large {
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+}
+
+.watch-button.large span {
+  color: var(--muted);
+}
+
+.watch-button.large.watched span,
+.watch-button.large:hover span {
+  color: var(--star);
+}
+
+/* The narrow first column with the stars */
+.table .star-col {
+  width: 1%;
+  padding-right: 0;
+}
+

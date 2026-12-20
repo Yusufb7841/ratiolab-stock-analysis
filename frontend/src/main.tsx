@@ -17,11 +17,14 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route element={<App />}>
           <Route index element={<DashboardPage />} />
-          <Route path="companies" element={<CompaniesPage />} />
+          {/* The same page component twice: the key makes React start each page fresh (search, sorting),
+              instead of keeping the state of one page when switching to the other */}
+          <Route path="companies" element={<CompaniesPage key="companies" />} />
           <Route path="companies/:ticker" element={<CompanyPage />} />
           <Route path="rankings" element={<RankingsPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="explore" element={<ExplorerPage />} />
+          <Route path="watchlist" element={<CompaniesPage key="watchlist" onlyWatched />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -54,6 +54,12 @@ const ICONS = {
       <rect x="11.5" y="3" width="5.5" height="14" rx="1.5" />
     </Icon>
   ),
+  // a star
+  watchlist: (
+    <Icon>
+      <path d="M10 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.3l5-.7z" />
+    </Icon>
+  ),
   // axes with dots
   explore: (
     <Icon>
@@ -82,9 +88,18 @@ const NAV_GROUPS = [
       { to: '/explore', label: 'Chart Explorer', icon: ICONS.explore },
     ],
   },
+  {
+    title: 'Personal',
+    links: [{ to: '/watchlist', label: 'Watchlist', icon: ICONS.watchlist }],
+  },
 ]
 
-function Sidebar() {
+interface SidebarProps {
+  /** How many companies are on the watchlist; shown next to "Watchlist" when it is not 0 */
+  watchCount: number
+}
+
+function Sidebar({ watchCount }: SidebarProps) {
   return (
     <aside className="sidebar">
       <Link to="/" className="brand">
@@ -101,6 +116,11 @@ function Sidebar() {
               <NavLink key={link.to} to={link.to} end={link.to === '/'} className="nav-link">
                 {link.icon}
                 {link.label}
+                {link.to === '/watchlist' && watchCount > 0 && (
+                  <span className="nav-count" aria-label={`${watchCount} companies`}>
+                    {watchCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </div>
