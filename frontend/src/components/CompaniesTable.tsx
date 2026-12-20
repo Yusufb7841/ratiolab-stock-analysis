@@ -3,6 +3,7 @@ import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
 import { priceChangeIn, yearPrices } from '../prices.ts'
 import type { CompanySummary } from '../types.ts'
+import CompanyBadge from './CompanyBadge.tsx'
 import SortableHeader from './SortableHeader.tsx'
 import Sparkline from './Sparkline.tsx'
 import WatchButton from './WatchButton.tsx'
@@ -48,14 +49,19 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onTogg
                   onToggle={onToggleWatch}
                 />
               </td>
-              <td className="company-cell">
-                <Link to={`/companies/${company.ticker}`} className="company-link">
-                  {company.name}
-                </Link>
-                {/* Ticker and sector under the name: a separate sector column made the table too wide */}
-                <span className="ticker">
-                  {company.ticker} · {company.sector}
-                </span>
+              <td>
+                <div className="company-with-badge">
+                  <CompanyBadge ticker={company.ticker} sector={company.sector} />
+                  <div className="company-cell">
+                    <Link to={`/companies/${company.ticker}`} className="company-link">
+                      {company.name}
+                    </Link>
+                    {/* Ticker and sector under the name: a separate sector column made the table too wide */}
+                    <span className="ticker">
+                      {company.ticker} · {company.sector}
+                    </span>
+                  </div>
+                </div>
               </td>
               {COLUMNS.map((key) => {
                 const value = metricValue(company, fiscalYear, key)

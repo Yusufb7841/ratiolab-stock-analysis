@@ -2,12 +2,13 @@ import type { EChartsOption } from 'echarts'
 import { cssColor } from '../colors.ts'
 import type { ExplorerPoint } from '../explorer.ts'
 import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
+import { sectorColor } from '../sectors.ts'
 import { explorerTooltipHtml } from '../tooltip.ts'
 import Chart from './Chart.tsx'
 
 interface ExplorerChartProps {
   points: ExplorerPoint[]
-  /** All sectors of all companies, so every sector keeps its colour even when some of its companies have no dot */
+  /** All sectors of all companies: one series (and legend entry) each, even when some of its companies have no dot */
   sectors: string[]
   xMetric: Metric
   yMetric: Metric
@@ -16,7 +17,7 @@ interface ExplorerChartProps {
 
 /**
  * One dot per company for two metrics, coloured by sector and labelled with the ticker. A click opens the company.
- * One series per sector, so the legend lists the sectors; the four sector colours were checked against all pairs.
+ * One series per sector, so the legend lists the sectors; the colours come from sectors.ts (the same as the badges).
  */
 function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: ExplorerChartProps) {
   const pointsBySector = sectors.map((sector) => points.filter((point) => point.company.sector === sector))
@@ -55,7 +56,7 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
       data: sectorPoints.map((point) => ({ value: [point.x, point.y], name: point.company.ticker })),
       // 12 px dots with a white ring, so they stay visible where they overlap
       symbolSize: 12,
-      itemStyle: { color: cssColor(`--c${index + 1}`), borderColor: cssColor('--surface'), borderWidth: 2 },
+      itemStyle: { color: cssColor(sectorColor(sectors[index])), borderColor: cssColor('--surface'), borderWidth: 2 },
       // The ticker next to each dot; labels that would overlap are moved apart
       label: { show: true, position: 'right', formatter: '{b}', color: cssColor('--text'), fontSize: 12 },
       labelLayout: { moveOverlap: 'shiftY' },
