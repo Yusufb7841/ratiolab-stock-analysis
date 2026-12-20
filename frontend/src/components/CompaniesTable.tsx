@@ -24,7 +24,15 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableP
             <SortableHeader label="Company" sortKey="name" sort={sort} onSort={onSort} />
             <SortableHeader label="Sector" sortKey="sector" sort={sort} onSort={onSort} />
             {COLUMNS.map((key) => (
-              <SortableHeader key={key} label={getMetric(key).label} sortKey={key} sort={sort} onSort={onSort} numeric />
+              <SortableHeader
+                key={key}
+                label={getMetric(key).label}
+                sortKey={key}
+                sort={sort}
+                onSort={onSort}
+                numeric
+                infoMetric={key}
+              />
             ))}
           </tr>
         </thead>

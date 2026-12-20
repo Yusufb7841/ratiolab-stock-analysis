@@ -463,6 +463,99 @@ h2 {
   border-radius: 999px;
 }
 
+/* The ⓘ next to a metric name */
+.info-button {
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  font: italic 700 11px/16px Georgia, 'Times New Roman', serif;
+  color: var(--muted);
+  vertical-align: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.info-button:hover,
+.info-button:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The card the ⓘ opens. It sits in the browser's top layer, centred on the screen; the text styles are reset,
+   because the card would otherwise inherit them from where the ⓘ is (e.g. a small grey table header). */
+.metric-info-card {
+  width: min(380px, calc(100vw - 32px));
+  padding: 18px 20px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.18);
+}
+
+.metric-info-card::backdrop {
+  background: rgb(16 24 40 / 0.12);
+}
+
+.metric-info-card h3 {
+  margin: 0 24px 8px 0;
+  font-size: 16px;
+}
+
+.metric-info-card p {
+  margin: 0 0 10px;
+}
+
+.metric-info-card p:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.metric-info-card .info-label {
+  margin-bottom: 2px;
+}
+
+.info-formula {
+  padding: 6px 10px;
+  font-size: 13px;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.info-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 0 4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.info-close:hover {
+  color: var(--text);
+}
+
 /* Text for screen readers only */
 .visually-hidden {
   position: absolute;
