@@ -87,7 +87,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     yAxis: {
       type: 'value',
       scale: true,
-      axisLabel: { color: cssColor('--muted'), formatter: formatPercentAxis },
+      axisLabel: { color: cssColor('--muted'), formatter: (value: number) => formatPercentAxis(value, true) },
       splitLine: { lineStyle: { color: cssColor('--border') } },
     },
     series: lines.map((line, position) => ({

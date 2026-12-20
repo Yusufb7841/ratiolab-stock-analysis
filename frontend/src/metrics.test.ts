@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMetric, METRIC_GROUPS, METRICS, metricsInGroup, metricValue } from './metrics.ts'
+import { formatMetric, formatMetricAxis, METRIC_GROUPS, METRICS, metricsInGroup, metricValue } from './metrics.ts'
 import { company, year } from './testData.ts'
 
 const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [
@@ -43,5 +43,12 @@ describe('metrics', () => {
     expect(formatMetric('growth', 0.27856341803659834)).toBe('+27.9%')
     expect(formatMetric('ratio', 12.360991271551725)).toBe('12.36')
     expect(formatMetric('ratio', null)).toBe('N/A')
+  })
+
+  it('formats chart axis labels to fit the metric', () => {
+    expect(formatMetricAxis('money', 100_000_000_000)).toBe('$100B')
+    expect(formatMetricAxis('percent', 0.2)).toBe('20%')
+    expect(formatMetricAxis('growth', 0.1)).toBe('+10%')
+    expect(formatMetricAxis('ratio', 1.5)).toBe('1.5')
   })
 })

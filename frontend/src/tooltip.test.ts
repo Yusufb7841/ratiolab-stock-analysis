@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comparisonTooltipHtml, priceTooltipHtml } from './tooltip.ts'
+import { comparisonTooltipHtml, historyTooltipHtml, priceTooltipHtml } from './tooltip.ts'
 
 const rows = [
   { label: 'AAPL', color: '#2952e3', change: 0.07920238538948943, close: 115.82 },
@@ -36,5 +36,17 @@ describe('price tooltip (company page)', () => {
     const html = priceTooltipHtml('2016-06-30', 95.599998, 95.599998 / 107.32 - 1)
     expect(html).toContain('<div class="tooltip-date">30 Jun 2016</div>')
     expect(html).toContain('<tr><td class="tooltip-price">$95.60</td><td class="tooltip-change neg">▼ −10.9%</td></tr>')
+  })
+})
+
+describe('history tooltip (metric history)', () => {
+  it('shows the fiscal year and one row per company; a missing value as N/A in grey', () => {
+    const html = historyTooltipHtml('FY2016', [
+      { label: 'AAPL', color: '#2952e3', text: '35.6%', missing: false },
+      { label: 'PFE', color: '#c4620a', text: 'N/A', missing: true },
+    ])
+    expect(html).toContain('<div class="tooltip-date">FY2016</div>')
+    expect(html).toContain('AAPL</td><td class="tooltip-value">35.6%</td>')
+    expect(html).toContain('PFE</td><td class="tooltip-na">N/A</td>')
   })
 })
