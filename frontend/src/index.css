@@ -565,6 +565,14 @@ h2 {
   color: var(--text);
 }
 
+.tooltip-change.pos {
+  color: var(--pos);
+}
+
+.tooltip-change.neg {
+  color: var(--neg);
+}
+
 .tooltip-price {
   color: var(--muted);
 }

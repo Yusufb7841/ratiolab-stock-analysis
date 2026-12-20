@@ -11,8 +11,17 @@ describe('comparison tooltip', () => {
     const html = comparisonTooltipHtml('2016-12-30', rows)
     expect(html).toContain('<div class="tooltip-date">2016-12-30</div>')
     expect(html).toContain('<th>Change</th><th>Price</th>')
-    expect(html).toContain('Apple Inc.</td><td class="tooltip-change">+7.9%</td><td class="tooltip-price">$115.82</td>')
-    expect(html).toContain('Microsoft Corp.</td><td class="tooltip-change">+10.4%</td><td class="tooltip-price">$62.14</td>')
+    expect(html).toContain('Apple Inc.</td><td class="tooltip-change pos">▲ +7.9%</td><td class="tooltip-price">$115.82</td>')
+    expect(html).toContain('Microsoft Corp.</td><td class="tooltip-change pos">▲ +10.4%</td><td class="tooltip-price">$62.14</td>')
+  })
+
+  it('marks a fall in red with ▼ and leaves exactly 0 % neutral', () => {
+    // Apple on 2016-06-30 in the 1Y range: 107.32 -> 95.60
+    const fell = comparisonTooltipHtml('2016-06-30', [{ ...rows[0], change: 95.599998 / 107.32 - 1, close: 95.599998 }])
+    expect(fell).toContain('<td class="tooltip-change neg">▼ −10.9%</td>')
+    // the first day of the range: every line is at exactly 0 %
+    const start = comparisonTooltipHtml('2015-12-30', [{ ...rows[0], change: 0, close: 107.32 }])
+    expect(start).toContain('<td class="tooltip-change">0.0%</td>')
   })
 
   it('escapes company names, because they come from the data', () => {
