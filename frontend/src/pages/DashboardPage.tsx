@@ -50,7 +50,7 @@ function DashboardPage() {
   return (
     <section>
       <h1>Dashboard</h1>
-      <p className="page-intro">Ten S&amp;P 500 companies from four sectors at a glance.</p>
+      <p className="page-intro">Eleven S&amp;P 500 companies from four sectors at a glance.</p>
       <div className="controls">
         <YearSelect value={year} onChange={setYear} />
       </div>
