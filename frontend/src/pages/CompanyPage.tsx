@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useOutletContext, useParams } from 'react-router'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
+import WatchButton from '../components/WatchButton.tsx'
 import { formatPrice } from '../format.ts'
 import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics.ts'
 import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
+import type { WatchlistContext } from '../watchlist.ts'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
 // key={ticker} makes React treat every ticker as a new component with fresh state, so nothing from the
@@ -24,6 +26,7 @@ interface CompanyDetailsProps {
 }
 
 function CompanyDetails({ ticker }: CompanyDetailsProps) {
+  const { watchlist, toggleWatch } = useOutletContext<WatchlistContext>()
   const [company, setCompany] = useState<Company | null>(null)
   const [financialYears, setFinancialYears] = useState<FinancialYear[]>([])
   const [prices, setPrices] = useState<PricePoint[]>([])
@@ -81,13 +84,23 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
       <p className="back-link">
         <Link to="/companies">← Companies</Link>
       </p>
-      <h1 className="company-title">
-        {company.name} <span className="ticker">{company.ticker}</span>
-      </h1>
-      <p className="muted company-meta">
-        {company.sector}
-        {company.subIndustry && ` · ${company.subIndustry}`}
-      </p>
+      <div className="company-head">
+        <div>
+          <h1 className="company-title">
+            {company.name} <span className="ticker">{company.ticker}</span>
+          </h1>
+          <p className="muted company-meta">
+            {company.sector}
+            {company.subIndustry && ` · ${company.subIndustry}`}
+          </p>
+        </div>
+        <WatchButton
+          ticker={company.ticker}
+          watched={watchlist.includes(company.ticker)}
+          onToggle={toggleWatch}
+          large
+        />
+      </div>
 
       <CompanyTiles financialYears={financialYears} prices={prices} />
       <PriceChart prices={prices} />

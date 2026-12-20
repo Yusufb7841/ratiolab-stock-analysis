@@ -3,6 +3,7 @@ import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
 import SortableHeader from './SortableHeader.tsx'
+import WatchButton from './WatchButton.tsx'
 
 // The key metrics shown as columns
 const COLUMNS: MetricKey[] = ['estimatedMarketCap', 'revenue', 'netMargin', 'roe', 'peRatio']
@@ -13,14 +14,20 @@ interface CompaniesTableProps {
   fiscalYear: number
   sort: Sort
   onSort: (key: SortKey) => void
+  /** The starred tickers and what a click on a star does */
+  watchlist: string[]
+  onToggleWatch: (ticker: string) => void
 }
 
-function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableProps) {
+function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onToggleWatch }: CompaniesTableProps) {
   return (
     <div className="table-wrap">
       <table className="table">
         <thead>
           <tr>
+            <th className="star-col">
+              <span className="visually-hidden">Watchlist</span>
+            </th>
             <SortableHeader label="Company" sortKey="name" sort={sort} onSort={onSort} />
             <SortableHeader label="Sector" sortKey="sector" sort={sort} onSort={onSort} />
             {COLUMNS.map((key) => (
@@ -31,6 +38,13 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableP
         <tbody>
           {companies.map((company) => (
             <tr key={company.ticker}>
+              <td className="star-col">
+                <WatchButton
+                  ticker={company.ticker}
+                  watched={watchlist.includes(company.ticker)}
+                  onToggle={onToggleWatch}
+                />
+              </td>
               <td className="company-cell">
                 <Link to={`/companies/${company.ticker}`} className="company-link">
                   {company.name}
