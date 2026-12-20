@@ -35,8 +35,8 @@ public class CompanyService {
     }
 
     /**
-     * All companies sorted by ticker, each with its price change per year and its fiscal years sorted by year.
-     * Three queries in total: companies, fiscal years and the last price of each year.
+     * All companies sorted by ticker, each with its weekly closes and price change per year and its fiscal years.
+     * Three queries in total: companies, fiscal years and the last price of each week.
      */
     @Transactional(readOnly = true)
     public List<CompanySummaryDto> getCompanies() {
@@ -48,13 +48,13 @@ public class CompanyService {
                     .add(FinancialYearDto.from(year));
         }
 
-        Map<Long, Map<Integer, Double>> priceChangesByCompanyId = priceChangesByCompanyId();
+        Map<Long, Map<Integer, List<Double>>> weeklyClosesByCompanyId = weeklyClosesByCompanyId();
 
         List<CompanySummaryDto> companies = new ArrayList<>();
         for (Company company : allCompanies) {
             List<FinancialYearDto> years = yearsByCompanyId.getOrDefault(company.getId(), List.of());
-            Map<Integer, Double> priceChanges = priceChangesByCompanyId.getOrDefault(company.getId(), Map.of());
-            companies.add(CompanySummaryDto.from(company, priceChanges, years));
+            Map<Integer, List<Double>> weeklyCloses = weeklyClosesByCompanyId.getOrDefault(company.getId(), Map.of());
+            companies.add(CompanySummaryDto.from(company, weeklyCloses, priceChanges(weeklyCloses), years));
         }
         return companies;
     }
@@ -83,24 +83,30 @@ public class CompanyService {
     }
 
     /**
-     * The price change of every company in every calendar year, by company id and year (sorted by year):
-     * split-adjusted close on the last trading day of the year / close on the last trading day of the year before − 1,
-     * e.g. 0.145 for +14.5 %. The first year of a company's prices has no change, because there is no year before.
+     * The split-adjusted close on the last trading day of every week, by company id and calendar year (sorted by year).
+     * The last value of a year is the close on its last trading day.
      */
-    private Map<Long, Map<Integer, Double>> priceChangesByCompanyId() {
-        Map<Long, Map<Integer, Double>> changes = new HashMap<>();
-        StockPrice previous = null; // the year-end price of the row before (same company, year before)
-        for (StockPrice yearEnd : stockPriceRepository.findLastPriceOfEachYear()) {
-            Long companyId = yearEnd.getCompany().getId();
-            int year = yearEnd.getTradeDate().getYear();
-            boolean yearBeforeExists = previous != null
-                    && previous.getCompany().getId().equals(companyId)
-                    && previous.getTradeDate().getYear() == year - 1;
-            if (yearBeforeExists) {
-                changes.computeIfAbsent(companyId, id -> new TreeMap<>())
-                        .put(year, yearEnd.getClosePrice() / previous.getClosePrice() - 1);
+    private Map<Long, Map<Integer, List<Double>>> weeklyClosesByCompanyId() {
+        Map<Long, Map<Integer, List<Double>>> closes = new HashMap<>();
+        for (StockPrice weekEnd : stockPriceRepository.findLastPriceOfEachWeek()) {
+            closes.computeIfAbsent(weekEnd.getCompany().getId(), id -> new TreeMap<>())
+                    .computeIfAbsent(weekEnd.getTradeDate().getYear(), year -> new ArrayList<>())
+                    .add(weekEnd.getClosePrice());
+        }
+        return closes;
+    }
+
+    /**
+     * The price change in each calendar year, calculated from the weekly closes: the close on the last trading day of
+     * the year / the one of the year before − 1, e.g. 0.145 for +14.5 %. The first year has no change (no year before).
+     */
+    private static Map<Integer, Double> priceChanges(Map<Integer, List<Double>> weeklyCloses) {
+        Map<Integer, Double> changes = new TreeMap<>();
+        for (Map.Entry<Integer, List<Double>> year : weeklyCloses.entrySet()) {
+            List<Double> yearBefore = weeklyCloses.get(year.getKey() - 1);
+            if (yearBefore != null) {
+                changes.put(year.getKey(), year.getValue().getLast() / yearBefore.getLast() - 1);
             }
-            previous = yearEnd;
         }
         return changes;
     }

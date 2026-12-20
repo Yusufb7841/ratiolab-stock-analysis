@@ -87,6 +87,20 @@ class CompanyApiTest {
     }
 
     @Test
+    void returnsTheLastCloseOfEachWeekPerYear() throws Exception {
+        mockMvc.perform(get("/api/companies"))
+                .andExpect(status().isOk())
+                // Apple 2014: Friday 6 June and Monday 9 June are in different weeks, so both are kept
+                .andExpect(jsonPath("$[0].weeklyCloses['2014'].length()").value(2))
+                .andExpect(jsonPath("$[0].weeklyCloses['2014'][0]", closeTo(92.224289, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].weeklyCloses['2014'][1]", closeTo(93.699997, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].weeklyCloses['2016'][0]", closeTo(115.82, DELTA), Double.class))
+                // Microsoft 2016: Thursday 29 and Friday 30 December are in the same week, so only the Friday is kept
+                .andExpect(jsonPath("$[1].weeklyCloses['2016'].length()").value(1))
+                .andExpect(jsonPath("$[1].weeklyCloses['2016'][0]", closeTo(62.139999, DELTA), Double.class));
+    }
+
+    @Test
     void returnsOneCompanyByTicker() throws Exception {
         mockMvc.perform(get("/api/companies/AAPL"))
                 .andExpect(status().isOk())
