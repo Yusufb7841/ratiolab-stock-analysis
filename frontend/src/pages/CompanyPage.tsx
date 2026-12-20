@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
@@ -12,7 +13,6 @@ import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics
 import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
-import type { WatchlistContext } from '../watchlist.ts'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
 // key={ticker} makes React treat every ticker as a new component with fresh state, so nothing from the
@@ -27,7 +27,7 @@ interface CompanyDetailsProps {
 }
 
 function CompanyDetails({ ticker }: CompanyDetailsProps) {
-  const { watchlist, toggleWatch } = useOutletContext<WatchlistContext>()
+  const { watchlist, toggleWatch } = useOutletContext<AppContext>()
   const [company, setCompany] = useState<Company | null>(null)
   const [financialYears, setFinancialYears] = useState<FinancialYear[]>([])
   const [prices, setPrices] = useState<PricePoint[]>([])

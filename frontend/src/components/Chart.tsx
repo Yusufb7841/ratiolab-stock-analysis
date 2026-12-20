@@ -1,5 +1,6 @@
 import * as echarts from 'echarts'
 import { useEffect, useRef } from 'react'
+import { cssColor } from '../colors.ts'
 
 interface ChartProps {
   option: echarts.EChartsOption
@@ -38,11 +39,18 @@ function Chart({ option, height, onClick }: ChartProps) {
   // Draw again whenever the option changes, e.g. after a click on another time range.
   // No animation: ECharts would otherwise morph the old chart into the new one, and the in-between
   // shapes show values that never existed (seen as stray lines in the price chart).
-  // Every chart also uses the font of the page (ECharts would otherwise use a plain "sans-serif").
+  // Every chart also uses the font of the page (ECharts would otherwise use a plain "sans-serif"), and its tooltip
+  // takes the card colours of the current theme (ECharts' own default is a white box).
   useEffect(() => {
     const fontFamily = getComputedStyle(document.documentElement).fontFamily
+    const tooltipColors = {
+      backgroundColor: cssColor('--surface'),
+      borderColor: cssColor('--border'),
+      textStyle: { color: cssColor('--text') },
+    }
+    const tooltip = option.tooltip && !Array.isArray(option.tooltip) ? { ...tooltipColors, ...option.tooltip } : option.tooltip
     chartRef.current?.setOption(
-      { animation: false, aria: { enabled: true }, textStyle: { fontFamily }, ...option },
+      { animation: false, aria: { enabled: true }, textStyle: { fontFamily }, ...option, tooltip },
       { notMerge: true },
     )
   }, [option])

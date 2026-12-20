@@ -3,6 +3,7 @@ import { cssColor } from '../colors.ts'
 import { formatMoney, formatMoneyAxis } from '../format.ts'
 import { statementSeries, type Statement } from '../statements.ts'
 import type { FinancialYear } from '../types.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 
 interface FinancialChartProps {
@@ -15,6 +16,8 @@ const BAR_COLORS = ['--c1', '--c2', '--c3']
 
 /** One statement chart (income statement, balance sheet or cash flow): grouped bars per fiscal year. */
 function FinancialChart({ statement, financialYears }: FinancialChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   const series = statementSeries(financialYears, statement)
 
   const chartOption: EChartsOption = {
@@ -56,7 +59,7 @@ function FinancialChart({ statement, financialYears }: FinancialChartProps) {
     <section className="panel">
       <h3 className="panel-title">{statement.title}</h3>
       <p className="panel-subtitle muted">{statement.subtitle}</p>
-      <Chart option={chartOption} height={240} />
+      <Chart key={theme} option={chartOption} height={240} />
     </section>
   )
 }

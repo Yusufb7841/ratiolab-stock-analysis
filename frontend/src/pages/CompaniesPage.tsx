@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import { fetchCompanies } from '../api.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
 import SearchBox from '../components/SearchBox.tsx'
@@ -8,7 +9,6 @@ import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_SORT, filterCompanies, nextSort, sectorsOf, sortCompanies, type Sort } from '../companyList.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
-import type { WatchlistContext } from '../watchlist.ts'
 
 interface CompaniesPageProps {
   /** true: the Watchlist page, the same table limited to the starred companies (only the year can be chosen) */
@@ -17,7 +17,7 @@ interface CompaniesPageProps {
 
 /** The Companies page, and with onlyWatched the Watchlist page. */
 function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
-  const { watchlist, toggleWatch } = useOutletContext<WatchlistContext>()
+  const { watchlist, toggleWatch } = useOutletContext<AppContext>()
   const [companies, setCompanies] = useState<CompanySummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

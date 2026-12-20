@@ -2,6 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { cssColor } from '../colors.ts'
 import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
 import type { RankedCompany } from '../rankings.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 
 interface RankingChartProps {
@@ -15,6 +16,8 @@ const BAR_ROW_HEIGHT = 34
 
 /** Horizontal bars, one per company, in ranking order, with the value at the end of each bar. A click opens the company. */
 function RankingChart({ metric, ranked, onSelect }: RankingChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   const chartOption: EChartsOption = {
     grid: { left: 8, right: 72, top: 8, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     xAxis: {
@@ -54,7 +57,7 @@ function RankingChart({ metric, ranked, onSelect }: RankingChartProps) {
   }
 
   return (
-    <Chart
+    <Chart key={theme}
       option={chartOption}
       height={ranked.length * BAR_ROW_HEIGHT + 40}
       onClick={(dataIndex) => onSelect(ranked[dataIndex].company.ticker)}
