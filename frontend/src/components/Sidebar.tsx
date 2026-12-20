@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
+import type { Theme } from '../theme.ts'
 
 /**
  * Small line icons for the pages, drawn as inline SVG (no icon library). They use "currentColor",
@@ -67,6 +68,13 @@ const ICONS = {
       <path d="M10 9v4.5M10 6.5v.01" />
     </Icon>
   ),
+  // a half-filled circle: light and dark
+  theme: (
+    <Icon>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor" />
+    </Icon>
+  ),
   // axes with dots
   explore: (
     <Icon>
@@ -104,9 +112,11 @@ const NAV_GROUPS = [
 interface SidebarProps {
   /** How many companies are on the watchlist; shown next to "Watchlist" when it is not 0 */
   watchCount: number
+  theme: Theme
+  onToggleTheme: () => void
 }
 
-function Sidebar({ watchCount }: SidebarProps) {
+function Sidebar({ watchCount, theme, onToggleTheme }: SidebarProps) {
   return (
     <aside className="sidebar">
       <Link to="/" className="brand">
@@ -133,11 +143,17 @@ function Sidebar({ watchCount }: SidebarProps) {
           </div>
         ))}
       </nav>
-      {/* At the bottom, apart from the pages: information about the data behind them */}
-      <NavLink to="/about" className="nav-link nav-bottom">
-        {ICONS.about}
-        About Data
-      </NavLink>
+      {/* At the bottom, apart from the pages: information about the data, and the theme */}
+      <div className="sidebar-foot">
+        <NavLink to="/about" className="nav-link">
+          {ICONS.about}
+          About Data
+        </NavLink>
+        <button type="button" className="nav-link theme-toggle" onClick={onToggleTheme}>
+          {ICONS.theme}
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        </button>
+      </div>
     </aside>
   )
 }

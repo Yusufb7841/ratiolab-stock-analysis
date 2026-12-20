@@ -3,6 +3,7 @@ import { cssColor } from '../colors.ts'
 import { changeShade, SHADE_COLORS, type MapCompany, type MapSector } from '../dashboard.ts'
 import { formatChange, formatMoney } from '../format.ts'
 import { marketMapTooltipHtml } from '../tooltip.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 
 interface MarketMapProps {
@@ -30,6 +31,8 @@ function boxColors(change: number | null): { fill: string; text: string } {
  * Every box also shows its ticker and the change with ▲/▼, so the colour is never the only hint.
  */
 function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   // The boxes by ticker, so the label, tooltip and click can find the company of a box by its name.
   const boxesByTicker = new Map<string, MapCompany>()
   let total = 0
@@ -65,7 +68,8 @@ function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
         // levels[0]: the whole map (white gap between the sectors), levels[1]: a sector (its name on top, thin white
         // gaps between its companies), levels[2]: a company box with rounded corners
         levels: [
-          { itemStyle: { gapWidth: 10, borderWidth: 0 } },
+          // the gaps between the sectors show this level's colour: the card colour, so they match both themes
+          { itemStyle: { color: cssColor('--surface'), borderColor: cssColor('--surface'), gapWidth: 10, borderWidth: 0 } },
           {
             itemStyle: { color: cssColor('--surface'), borderColor: cssColor('--surface'), borderWidth: 0, gapWidth: 3 },
             upperLabel: {
@@ -119,7 +123,7 @@ function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
   }
 
   return (
-    <Chart
+    <Chart key={theme}
       option={chartOption}
       height={460}
       onClick={(_dataIndex, _seriesIndex, name) => {

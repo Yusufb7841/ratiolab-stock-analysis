@@ -1,6 +1,7 @@
 /* Every colour is a CSS variable, so the dark theme (slice 18) only has to change these values.
    Light theme: a soft grey page, white cards with a soft shadow instead of hard borders. */
 :root {
+  color-scheme: light;
   --bg: #f2f4f7;
   --surface: #ffffff;
   --surface-2: #f7f8fa;
@@ -35,6 +36,33 @@
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+}
+
+/* Dark theme: the same variables with dark values. Everything that uses var(--…) switches by itself; the tints
+   (pills, lanes, badges) are mixed from --surface, so they turn dark too. The chart and sector colours --c1–--c4 keep
+   their hues and were checked again on the dark surface with the palette validator (colour-blind separation ΔE 10.5,
+   normal vision 16.3, contrast ≥ 3:1); the light versions failed there. In the market map the strong shades are bright
+   and the light shades deep, so "stronger colour = bigger change" still holds on the dark background. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c111d;
+  --surface: #161b26;
+  --surface-2: #1f2633;
+  --border: #2a303c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
+  --text: #f5f5f6;
+  --muted: #a3a7ae;
+  --accent: #7b96ff;
+  --accent-soft: #1e2a4d;
+  --pos: #47cd89;
+  --neg: #f97066;
+  --pos-light: #2a6b4d;
+  --neg-light: #9c3a33;
+  --c1: #306ce2;
+  --c2: #e0712c;
+  --c3: #16b39a;
+  --c4: #9e88da;
+  --star: #fdb022;
 }
 
 * {
@@ -119,9 +147,21 @@ h2 {
   height: 18px;
 }
 
-/* About Data: pushed to the bottom of the sidebar */
-.nav-bottom {
+/* About Data and the theme button: pushed to the bottom of the sidebar */
+.sidebar-foot {
   margin-top: auto;
+}
+
+/* The theme button looks like the links above it */
+.theme-toggle {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 /* The number of companies on the watchlist, at the right end of its link */
@@ -188,8 +228,14 @@ h2 {
     display: none;
   }
 
-  .nav-bottom {
+  .sidebar-foot {
+    display: flex;
+    gap: 4px;
     margin-top: 0;
+  }
+
+  .theme-toggle {
+    width: auto;
   }
 
   .app-main {
@@ -1205,7 +1251,8 @@ section > .stat-tiles + .panel {
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.02em;
-  color: var(--sector);
+  /* the sector colour moved a little toward the text colour: darker on light, lighter on dark, readable on both */
+  color: color-mix(in oklab, var(--sector) 78%, var(--text));
   background: color-mix(in oklab, var(--sector) 15%, var(--surface));
   border-radius: 9px;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sector) 22%, transparent);

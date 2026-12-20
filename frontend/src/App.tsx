@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import Sidebar from './components/Sidebar.tsx'
-import { loadWatchlist, saveWatchlist, toggleTicker, type WatchlistContext } from './watchlist.ts'
+import type { AppContext } from './appContext.ts'
+import { applyTheme, currentTheme, type Theme } from './theme.ts'
+import { loadWatchlist, saveWatchlist, toggleTicker } from './watchlist.ts'
 
 // The layout around every page: the sidebar on the left, the open page on the right.
-// The watchlist lives here, because the sidebar (count) and several pages (stars) need the same list.
+// The watchlist and the theme live here, because the sidebar and several pages need the same values.
 function App() {
   // Read the saved list once, when the app starts (a function as initial value runs only on the first render)
   const [watchlist, setWatchlist] = useState<string[]>(loadWatchlist)
@@ -20,11 +22,21 @@ function App() {
     setWatchlist((current) => toggleTicker(current, ticker))
   }
 
-  // The pages are rendered by <Outlet />; they read the list with useOutletContext().
-  const context: WatchlistContext = { watchlist, toggleWatch }
+  // The theme the script in index.html already set before the page was drawn
+  const [theme, setTheme] = useState<Theme>(currentTheme)
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    // First change the page colours, then let React draw again, so the charts read the new colours.
+    applyTheme(next)
+    setTheme(next)
+  }
+
+  // The pages are rendered by <Outlet />; they read these values with useOutletContext().
+  const context: AppContext = { watchlist, toggleWatch, theme }
   return (
     <div className="app">
-      <Sidebar watchCount={watchlist.length} />
+      <Sidebar watchCount={watchlist.length} theme={theme} onToggleTheme={toggleTheme} />
       <main className="app-main">
         <Outlet context={context} />
       </main>

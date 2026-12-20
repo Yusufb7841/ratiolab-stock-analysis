@@ -4,12 +4,6 @@
 /** The key under which the list is saved in the browser */
 export const WATCHLIST_KEY = 'ratiolab-watchlist'
 
-/** What App passes to the pages (React Router's Outlet context) */
-export interface WatchlistContext {
-  watchlist: string[]
-  toggleWatch: (ticker: string) => void
-}
-
 /**
  * Reads the saved text, e.g. '["AAPL","MSFT"]'. Anything unexpected (nothing saved, broken text, not a list,
  * entries that are not text, duplicates) is dropped, so a damaged entry can never break the app.

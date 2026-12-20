@@ -4,6 +4,7 @@ import type { ExplorerPoint } from '../explorer.ts'
 import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
 import { sectorColor } from '../sectors.ts'
 import { explorerTooltipHtml } from '../tooltip.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 
 interface ExplorerChartProps {
@@ -20,6 +21,8 @@ interface ExplorerChartProps {
  * One series per sector, so the legend lists the sectors; the colours come from sectors.ts (the same as the badges).
  */
 function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: ExplorerChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   const pointsBySector = sectors.map((sector) => points.filter((point) => point.company.sector === sector))
 
   const axis = (metric: Metric) => ({
@@ -65,7 +68,7 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
   }
 
   return (
-    <Chart
+    <Chart key={theme}
       option={chartOption}
       height={420}
       onClick={(dataIndex, seriesIndex) => onSelect(pointsBySector[seriesIndex][dataIndex].company.ticker)}

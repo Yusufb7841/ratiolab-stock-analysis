@@ -6,6 +6,7 @@ import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type
 import { priceTooltipHtml } from '../tooltip.ts'
 import type { PricePoint } from '../types.ts'
 import ChangeLabel from './ChangeLabel.tsx'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
 
@@ -16,6 +17,8 @@ interface PriceChartProps {
 
 /** The price chart of one company with the range buttons. Green if the price rose over the range, red if it fell. */
 function PriceChart({ prices }: PriceChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   const [range, setRange] = useState<PriceRange>(DEFAULT_PRICE_RANGE)
 
   if (prices.length === 0) {
@@ -80,7 +83,7 @@ function PriceChart({ prices }: PriceChartProps) {
         </div>
         <RangeButtons value={range} onChange={setRange} />
       </div>
-      <Chart option={chartOption} height={300} />
+      <Chart key={theme} option={chartOption} height={300} />
       <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )

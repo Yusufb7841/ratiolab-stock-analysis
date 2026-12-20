@@ -6,6 +6,7 @@ import { formatDate, formatPercent, formatPercentAxis } from '../format.ts'
 import { changeSinceStart, pricesInRange, type PriceRange } from '../prices.ts'
 import { comparisonTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
 
@@ -24,6 +25,8 @@ const CHART_HEIGHT = 320
  * The page gives this component a new key when the picks change, so it starts fresh and loads their prices.
  */
 function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   // One list of daily prices per company, in the same order as `companies`
   const [prices, setPrices] = useState<PricePoint[][] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -131,7 +134,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
         </div>
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
-      {prices ? <Chart option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
+      {prices ? <Chart key={theme} option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
       <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )

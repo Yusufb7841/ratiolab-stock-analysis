@@ -5,6 +5,7 @@ import { historyValues, historyYears } from '../compare.ts'
 import { formatMetric, formatMetricAxis, getMetric, type MetricKey } from '../metrics.ts'
 import { historyTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary } from '../types.ts'
+import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 import MetricName from './MetricName.tsx'
 import MetricSelect from './MetricSelect.tsx'
@@ -18,6 +19,8 @@ const DEFAULT_HISTORY_METRIC: MetricKey = 'roe'
 
 /** One metric of the picked companies across all their fiscal years: one line per company, a dot per year. */
 function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
+  // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
+  const theme = useTheme()
   const [metricKey, setMetricKey] = useState<MetricKey>(DEFAULT_HISTORY_METRIC)
   const metric = getMetric(metricKey)
 
@@ -82,7 +85,7 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
         </div>
         <MetricSelect value={metricKey} onChange={setMetricKey} />
       </div>
-      <Chart option={chartOption} height={300} />
+      <Chart key={theme} option={chartOption} height={300} />
       <p className="footnote">
         Fiscal years as reported by each company, so they end in different months (Apple in September, Walmart in
         January). A gap means the value is not available in the dataset.

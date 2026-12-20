@@ -83,7 +83,7 @@ function DashboardPage() {
         <div className="panel">
           <h2 className="panel-title">Market map</h2>
           <p className="panel-subtitle muted">
-            Box size: estimated market cap FY{year} · colour: price change in {year}, darker from 10% up or down
+            Box size: estimated market cap FY{year} · colour: price change in {year}, stronger colour from 10% up or down
           </p>
           <MarketMap sectors={map.sectors} year={year} onSelect={(ticker) => navigate(`/companies/${ticker}`)} />
           {map.missing.length > 0 && (
