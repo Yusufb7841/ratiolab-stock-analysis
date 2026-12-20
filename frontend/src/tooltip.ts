@@ -78,3 +78,11 @@ export function historyTooltipHtml(title: string, rows: HistoryRow[]): string {
     .join('')
   return `<div class="tooltip-date">${format.encodeHTML(title)}</div><table class="tooltip-table"><tbody>${body}</tbody></table>`
 }
+
+/** Chart Explorer: the company's name, then one row per axis with the metric name and the value. */
+export function explorerTooltipHtml(name: string, rows: { label: string; text: string }[]): string {
+  const body = rows
+    .map((row) => `<tr><td>${format.encodeHTML(row.label)}</td><td class="tooltip-value">${format.encodeHTML(row.text)}</td></tr>`)
+    .join('')
+  return `<div class="tooltip-date">${format.encodeHTML(name)}</div><table class="tooltip-table"><tbody>${body}</tbody></table>`
+}

@@ -11,7 +11,10 @@ const NAV_GROUPS = [
   },
   {
     title: 'Analysis',
-    links: [{ to: '/compare', label: 'Compare' }],
+    links: [
+      { to: '/compare', label: 'Compare' },
+      { to: '/explore', label: 'Chart Explorer' },
+    ],
   },
 ]
 

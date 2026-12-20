@@ -1,0 +1,75 @@
+import type { EChartsOption } from 'echarts'
+import { cssColor } from '../colors.ts'
+import type { ExplorerPoint } from '../explorer.ts'
+import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
+import { explorerTooltipHtml } from '../tooltip.ts'
+import Chart from './Chart.tsx'
+
+interface ExplorerChartProps {
+  points: ExplorerPoint[]
+  /** All sectors of all companies, so every sector keeps its colour even when some of its companies have no dot */
+  sectors: string[]
+  xMetric: Metric
+  yMetric: Metric
+  onSelect: (ticker: string) => void
+}
+
+/**
+ * One dot per company for two metrics, coloured by sector and labelled with the ticker. A click opens the company.
+ * One series per sector, so the legend lists the sectors; the four sector colours were checked against all pairs.
+ */
+function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: ExplorerChartProps) {
+  const pointsBySector = sectors.map((sector) => points.filter((point) => point.company.sector === sector))
+
+  const axis = (metric: Metric) => ({
+    type: 'value' as const,
+    scale: true,
+    name: metric.label,
+    nameLocation: 'middle' as const,
+    nameTextStyle: { color: cssColor('--muted'), fontWeight: 600 },
+    axisLabel: { color: cssColor('--muted'), formatter: (value: number) => formatMetricAxis(metric.kind, value) },
+    axisLine: { lineStyle: { color: cssColor('--border') } },
+    splitLine: { lineStyle: { color: cssColor('--border') } },
+  })
+
+  const chartOption: EChartsOption = {
+    // The axis names are kept inside the margins too (outerBoundsContain: 'all')
+    grid: { left: 8, right: 24, top: 40, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'all' },
+    legend: { top: 0, left: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { color: cssColor('--muted') } },
+    tooltip: {
+      trigger: 'item',
+      formatter: (params) => {
+        const item = Array.isArray(params) ? params[0] : params
+        const point = pointsBySector[item.seriesIndex ?? 0][item.dataIndex]
+        return explorerTooltipHtml(point.company.name, [
+          { label: xMetric.label, text: formatMetric(xMetric.kind, point.x) },
+          { label: yMetric.label, text: formatMetric(yMetric.kind, point.y) },
+        ])
+      },
+    },
+    xAxis: { ...axis(xMetric), nameGap: 28 },
+    yAxis: { ...axis(yMetric), nameGap: 52 },
+    series: pointsBySector.map((sectorPoints, index) => ({
+      type: 'scatter',
+      name: sectors[index],
+      data: sectorPoints.map((point) => ({ value: [point.x, point.y], name: point.company.ticker })),
+      // 12 px dots with a white ring, so they stay visible where they overlap
+      symbolSize: 12,
+      itemStyle: { color: cssColor(`--c${index + 1}`), borderColor: cssColor('--surface'), borderWidth: 2 },
+      // The ticker next to each dot; labels that would overlap are moved apart
+      label: { show: true, position: 'right', formatter: '{b}', color: cssColor('--text'), fontSize: 11 },
+      labelLayout: { moveOverlap: 'shiftY' },
+      cursor: 'pointer',
+    })),
+  }
+
+  return (
+    <Chart
+      option={chartOption}
+      height={420}
+      onClick={(dataIndex, seriesIndex) => onSelect(pointsBySector[seriesIndex][dataIndex].company.ticker)}
+    />
+  )
+}
+
+export default ExplorerChart
