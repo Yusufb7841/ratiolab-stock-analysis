@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { RankedCompany } from '../rankings.ts'
+import CompanyBadge from './CompanyBadge.tsx'
 
 interface TopListProps {
   title: string
@@ -28,6 +29,7 @@ function TopList({ title, subtitle, entries, renderValue, barColor }: TopListPro
           <li key={entry.company.ticker}>
             <Link to={`/companies/${entry.company.ticker}`} className="top-item">
               <span className="top-rank">{index + 1}</span>
+              <CompanyBadge ticker={entry.company.ticker} sector={entry.company.sector} />
               <span className="top-name">
                 {entry.company.name}
                 <span className="ticker">{entry.company.ticker}</span>

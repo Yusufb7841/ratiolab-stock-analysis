@@ -354,11 +354,19 @@ h2 {
 }
 
 .company-meta {
-  margin: 4px 0 20px;
+  margin: 4px 0 0;
+}
+
+/* Badge, name and sector on the left */
+.company-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Company name on the left, the watchlist button on the right */
 .company-head {
+  margin-bottom: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -957,7 +965,7 @@ section > .stat-tiles + .panel {
 /* Dashboard: the market map on the left, the two top-3 lists on the right; stacked on narrow screens */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 16px;
   align-items: start;
 }
@@ -988,7 +996,7 @@ section > .stat-tiles + .panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 6px 8px;
   padding: 10px 4px;
   color: var(--text);
   text-decoration: none;
@@ -1031,11 +1039,11 @@ section > .stat-tiles + .panel {
 }
 
 /* The thin bar under a row: its length is the value relative to the largest one in the list.
-   It starts under the name (rank circle 24 px + gap 12 px). */
+   It starts under the name (rank circle 24 px + gap 8 px + badge 34 px + gap 8 px). */
 .top-bar {
   flex-basis: 100%;
   height: 4px;
-  margin-left: 36px;
+  margin-left: 74px;
   border-radius: 2px;
   background: var(--surface-2);
 }
@@ -1182,5 +1190,39 @@ section > .stat-tiles + .panel {
   min-width: 56px;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* Company badge (instead of a logo): the first two ticker letters in the sector colour on a light tint of it.
+   The tint is mixed from the surface colour, so the dark theme can reuse it. */
+.company-badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sector);
+  background: color-mix(in oklab, var(--sector) 15%, var(--surface));
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sector) 22%, transparent);
+  user-select: none;
+}
+
+.company-badge.large {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+/* Badge next to the company name in the tables */
+.company-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
+import CompanyBadge from '../components/CompanyBadge.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
@@ -85,14 +86,17 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
         <Link to="/companies">← Companies</Link>
       </p>
       <div className="company-head">
-        <div>
-          <h1 className="company-title">
-            {company.name} <span className="ticker">{company.ticker}</span>
-          </h1>
-          <p className="muted company-meta">
-            {company.sector}
-            {company.subIndustry && ` · ${company.subIndustry}`}
-          </p>
+        <div className="company-identity">
+          <CompanyBadge ticker={company.ticker} sector={company.sector} large />
+          <div>
+            <h1 className="company-title">
+              {company.name} <span className="ticker">{company.ticker}</span>
+            </h1>
+            <p className="muted company-meta">
+              {company.sector}
+              {company.subIndustry && ` · ${company.subIndustry}`}
+            </p>
+          </div>
         </div>
         <WatchButton
           ticker={company.ticker}
