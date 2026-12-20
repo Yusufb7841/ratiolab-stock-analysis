@@ -6,6 +6,8 @@
   --surface-2: #f7f8fa;
   --border: #eaecf0;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
+  /* A strong ease-out curve for interface motion: reacts at once, then settles */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --text: #101828;
   --muted: #475467;
   --accent: #2952e3;
@@ -475,6 +477,10 @@ h2 {
   cursor: pointer;
 }
 
+.metric-name {
+  transition: color 120ms ease;
+}
+
 .metric-name:hover,
 .metric-name:focus-visible {
   color: var(--accent);
@@ -507,8 +513,57 @@ h2 {
   box-shadow: 0 12px 32px rgb(16 24 40 / 0.18);
 }
 
+/* Opening and closing: a short fade while the card grows from 96 % to 100 % (never from 0).
+   Opening takes 200 ms, closing is faster (150 ms). @starting-style is how the card looks at the moment it opens;
+   "allow-discrete" lets the browser keep the card visible until the closing fade has finished. */
+.metric-info-card {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+.metric-info-card:popover-open {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: 200ms;
+}
+
+@starting-style {
+  .metric-info-card:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* The light dimming behind the card fades in and out with it */
 .metric-info-card::backdrop {
+  background: rgb(16 24 40 / 0);
+  transition:
+    background-color 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.metric-info-card:popover-open::backdrop {
   background: rgb(16 24 40 / 0.12);
+}
+
+@starting-style {
+  .metric-info-card:popover-open::backdrop {
+    background: rgb(16 24 40 / 0);
+  }
+}
+
+/* "Reduce motion" in the system settings: keep the fade, drop the growing */
+@media (prefers-reduced-motion: reduce) {
+  .metric-info-card,
+  .metric-info-card:popover-open {
+    transform: none;
+  }
 }
 
 .metric-info-card h3 {
