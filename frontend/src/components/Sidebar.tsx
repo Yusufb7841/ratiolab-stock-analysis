@@ -6,6 +6,10 @@ const NAV_GROUPS = [
     title: 'Overview',
     links: [{ to: '/companies', label: 'Companies' }],
   },
+  {
+    title: 'Analysis',
+    links: [{ to: '/compare', label: 'Compare' }],
+  },
 ]
 
 function Sidebar() {

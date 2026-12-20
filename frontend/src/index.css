@@ -1,8 +1,11 @@
-/* Every colour is a CSS variable, so the dark theme (slice 18) only has to change these values. */
+/* Every colour is a CSS variable, so the dark theme (slice 18) only has to change these values.
+   Light theme: a soft grey page, white cards with a soft shadow instead of hard borders. */
 :root {
-  --bg: #f5f6f8;
+  --bg: #f2f4f7;
   --surface: #ffffff;
-  --border: #e4e7ec;
+  --surface-2: #f7f8fa;
+  --border: #eaecf0;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
   --text: #101828;
   --muted: #475467;
   --accent: #2952e3;
@@ -149,6 +152,12 @@ h2 {
 }
 
 /* One row of controls above a table: search, filters, fiscal year */
+/* One sentence under a page title */
+.page-intro {
+  margin: -10px 0 20px;
+  color: var(--muted);
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -190,15 +199,16 @@ h2 {
   text-align: center;
   color: var(--muted);
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
+/* A white card around a table */
 .table-wrap {
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .table {
@@ -208,7 +218,7 @@ h2 {
 
 .table th,
 .table td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
@@ -218,6 +228,17 @@ h2 {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Column headers and long texts may wrap onto two lines, so the table fits; numbers stay on one line. */
+.table thead th,
+.table td.wrap {
+  white-space: normal;
+}
+
+.table thead th {
+  vertical-align: bottom;
+  background: var(--surface-2);
 }
 
 .table tbody tr:last-child td {
@@ -234,7 +255,7 @@ h2 {
   padding: 0;
   font: inherit;
   color: inherit;
-  white-space: nowrap;
+  text-align: inherit;
   background: none;
   border: 0;
   cursor: pointer;
@@ -253,6 +274,12 @@ h2 {
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
+}
+
+/* Company name with the ticker below it */
+.company-cell .ticker {
+  display: block;
+  font-size: 12px;
 }
 
 .company-link:hover {
@@ -287,6 +314,7 @@ h2 {
 .period-end {
   display: block;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .muted,
@@ -302,6 +330,147 @@ h2 {
 
 .error {
   color: var(--neg);
+}
+
+/* Metric tables split into cards: one card with the column headers, then one card per metric group.
+   Every card has the same column widths (table-layout: fixed and the colgroup), so the columns line up. */
+.metric-cards .table {
+  table-layout: fixed;
+}
+
+.metric-cards .label-col {
+  width: 32%;
+}
+
+/* Company page: the metric names are short, so the fiscal-year columns get more room */
+.year-cards .label-col {
+  width: 25%;
+}
+
+.metric-cards thead th {
+  border-bottom: 0;
+  background: var(--surface);
+}
+
+.group-title {
+  margin: 22px 0 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A small neutral pill next to a group title, e.g. "better value highlighted" */
+.group-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* A small hint under a metric name, e.g. "lower is better" */
+.metric-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Compare page: three company dropdowns of equal width and the year in one row; stacked on narrow screens */
+.compare-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+@media (max-width: 700px) {
+  .compare-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Compare: every company is a lane in its colour (--company-color), with small gaps between the lanes */
+.lanes .table-wrap {
+  padding: 0 6px;
+}
+
+.lanes .table {
+  border-collapse: separate;
+  border-spacing: 6px 0;
+}
+
+.lanes .table th,
+.lanes .table td {
+  border-bottom: 0;
+}
+
+.lanes .table tbody tr + tr td {
+  border-top: 1px solid var(--border);
+}
+
+.lanes .lane {
+  background: color-mix(in oklab, var(--company-color) 5%, var(--surface));
+}
+
+.lanes .table tbody tr + tr td.lane {
+  border-top-color: color-mix(in oklab, var(--company-color) 12%, var(--surface));
+}
+
+/* The lane header: a colour bar on top, a slightly stronger tint, company name and ticker */
+.lanes thead .lane {
+  padding-top: 12px;
+  white-space: normal;
+  background: color-mix(in oklab, var(--company-color) 10%, var(--surface));
+  border-top: 3px solid var(--company-color);
+}
+
+.lanes thead .company-link {
+  font-size: 14px;
+}
+
+.lanes thead .ticker {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Rounded lane ends */
+.lanes thead .lane,
+.lanes tbody tr:first-child .lane {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.lanes tbody tr:last-child .lane {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* The better value: a pill in the lane's colour with bold text, so it is not shown by colour alone.
+   The negative margin keeps the number aligned with the numbers above and below. */
+.best {
+  display: inline-block;
+  margin: -3px -10px;
+  padding: 3px 10px;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in oklab, var(--company-color, var(--accent)) 20%, var(--surface));
+  border-radius: 999px;
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Rising and falling prices: always together with ▲/▼ and a signed percentage */
@@ -334,8 +503,8 @@ h2 {
 .panel {
   padding: 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .chart-header {
