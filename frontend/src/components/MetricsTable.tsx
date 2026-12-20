@@ -2,6 +2,7 @@ import { previousYear } from '../calculation.ts'
 import { formatDate } from '../format.ts'
 import { METRIC_GROUPS, metricsInGroup } from '../metrics.ts'
 import type { Company, FinancialYear } from '../types.ts'
+import { yearChange } from '../yearChange.ts'
 import CalculationDetails from './CalculationDetails.tsx'
 import MetricName from './MetricName.tsx'
 
@@ -14,6 +15,7 @@ interface MetricsTableProps {
 /**
  * All metrics of one company: one card with the fiscal years, then one card per metric group
  * (Size, Performance, Valuation); one column per fiscal year. A click on a value shows its calculation.
+ * ▲/▼ compare each value with the previous fiscal year: green = better, red = worse, grey = no better direction.
  */
 function MetricsTable({ company, financialYears }: MetricsTableProps) {
   // The same column widths in every card, so the columns line up from card to card.
@@ -59,17 +61,23 @@ function MetricsTable({ company, financialYears }: MetricsTableProps) {
                   <tr key={metric.key}>
                     <td>
                       <MetricName metricKey={metric.key} />
+                      {metric.direction === -1 && <span className="metric-hint">lower is better</span>}
                     </td>
-                    {financialYears.map((year) => (
-                      <td key={year.fiscalYear} className={year[metric.key] === null ? 'num na' : 'num'}>
-                        <CalculationDetails
-                          metricKey={metric.key}
-                          company={company}
-                          year={year}
-                          previous={previousYear(financialYears, year)}
-                        />
-                      </td>
-                    ))}
+                    {financialYears.map((year) => {
+                      const previous = previousYear(financialYears, year)
+                      const change = previous && yearChange(metric, year[metric.key], previous[metric.key], previous.fiscalYear)
+                      return (
+                        <td key={year.fiscalYear} className={year[metric.key] === null ? 'num na' : 'num'}>
+                          {change && (
+                            <span className={`year-change ${change.tone}`} title={change.description}>
+                              {change.arrow}
+                              <span className="visually-hidden"> {change.description}</span>
+                            </span>
+                          )}
+                          <CalculationDetails metricKey={metric.key} company={company} year={year} previous={previous} />
+                        </td>
+                      )
+                    })}
                   </tr>
                 ))}
               </tbody>

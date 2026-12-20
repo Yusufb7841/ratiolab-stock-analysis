@@ -682,6 +682,21 @@ h2 {
   color: var(--muted);
 }
 
+/* ▲/▼ before a value in the company's metrics table: the change against the previous fiscal year */
+.year-change {
+  margin-right: 6px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.year-change.better {
+  color: var(--pos);
+}
+
+.year-change.worse {
+  color: var(--neg);
+}
+
 /* Text for screen readers only */
 .visually-hidden {
   position: absolute;

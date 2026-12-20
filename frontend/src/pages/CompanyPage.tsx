@@ -91,8 +91,9 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
       <h2>Metrics by fiscal year</h2>
       <MetricsTable company={company} financialYears={financialYears} />
       <p className="footnote">
-        Fiscal years as reported by the company, so the period end differs between companies. Market cap is estimated.
-        N/A: not available in the dataset.
+        ▲/▼ compare with the previous fiscal year: green = better, red = worse, grey = metrics without a better direction
+        (size and P/E). Fiscal years as reported by the company, so the period end differs between companies. Market cap
+        is estimated. N/A: not available in the dataset.
       </p>
 
       <h2>Financial statements</h2>
