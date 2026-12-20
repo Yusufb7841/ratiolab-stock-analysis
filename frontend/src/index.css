@@ -682,19 +682,28 @@ h2 {
   color: var(--muted);
 }
 
-/* ▲/▼ before a value in the company's metrics table: the change against the previous fiscal year */
+/* The company's metrics table: a value that changed against the previous fiscal year sits in a light green (better)
+   or red (worse) pill with ▲/▼. The tint is mixed from the surface colour, so the dark theme can reuse it. */
 .year-change {
-  margin-right: 6px;
-  font-size: 10px;
-  color: var(--muted);
+  display: inline-block;
+  padding: 1px 8px;
+  font-weight: 600;
+  border-radius: 999px;
 }
 
 .year-change.better {
   color: var(--pos);
+  background: color-mix(in oklab, var(--pos) 12%, var(--surface));
 }
 
 .year-change.worse {
   color: var(--neg);
+  background: color-mix(in oklab, var(--neg) 10%, var(--surface));
+}
+
+.year-arrow {
+  margin-right: 5px;
+  font-size: 11px;
 }
 
 /* Text for screen readers only */
