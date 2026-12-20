@@ -16,26 +16,46 @@ export type MetricKey =
 
 export type MetricKind = 'money' | 'percent' | 'growth' | 'ratio'
 
+/** Size: amounts in USD. Performance: ratios with a clear better direction. Valuation: the P/E ratio. */
+export type MetricGroup = 'size' | 'performance' | 'valuation'
+
 export interface Metric {
   key: MetricKey
   label: string
   kind: MetricKind
-  /** 1 = higher is better, -1 = lower is better, 0 = no better direction */
+  group: MetricGroup
+  /**
+   * 1 = higher is better, -1 = lower is better, 0 = no better direction.
+   * Only performance metrics have a direction: amounts mostly show the size of a company,
+   * and a low or high P/E can mean good or bad.
+   */
   direction: 1 | -1 | 0
 }
 
-export const METRICS: Metric[] = [
-  { key: 'estimatedMarketCap', label: 'Market cap (est.)', kind: 'money', direction: 0 },
-  { key: 'revenue', label: 'Revenue', kind: 'money', direction: 0 },
-  { key: 'netIncome', label: 'Net income', kind: 'money', direction: 0 },
-  { key: 'netMargin', label: 'Net margin', kind: 'percent', direction: 1 },
-  { key: 'roe', label: 'Return on equity', kind: 'percent', direction: 1 },
-  { key: 'currentRatio', label: 'Current ratio', kind: 'ratio', direction: 1 },
-  { key: 'debtToEquity', label: 'Debt-to-equity', kind: 'ratio', direction: -1 },
-  { key: 'peRatio', label: 'P/E ratio', kind: 'ratio', direction: 0 },
-  { key: 'freeCashFlow', label: 'Free cash flow', kind: 'money', direction: 1 },
-  { key: 'revenueGrowth', label: 'Revenue growth', kind: 'growth', direction: 1 },
+export const METRIC_GROUPS: { key: MetricGroup; label: string }[] = [
+  { key: 'size', label: 'Size' },
+  { key: 'performance', label: 'Performance' },
+  { key: 'valuation', label: 'Valuation' },
 ]
+
+// In group order; tables show the metrics in this order.
+export const METRICS: Metric[] = [
+  { key: 'estimatedMarketCap', label: 'Market cap (est.)', kind: 'money', group: 'size', direction: 0 },
+  { key: 'revenue', label: 'Revenue', kind: 'money', group: 'size', direction: 0 },
+  { key: 'netIncome', label: 'Net income', kind: 'money', group: 'size', direction: 0 },
+  { key: 'freeCashFlow', label: 'Free cash flow', kind: 'money', group: 'size', direction: 0 },
+  { key: 'netMargin', label: 'Net margin', kind: 'percent', group: 'performance', direction: 1 },
+  { key: 'roe', label: 'Return on equity', kind: 'percent', group: 'performance', direction: 1 },
+  { key: 'revenueGrowth', label: 'Revenue growth', kind: 'growth', group: 'performance', direction: 1 },
+  { key: 'currentRatio', label: 'Current ratio', kind: 'ratio', group: 'performance', direction: 1 },
+  { key: 'debtToEquity', label: 'Debt-to-equity', kind: 'ratio', group: 'performance', direction: -1 },
+  { key: 'peRatio', label: 'P/E ratio', kind: 'ratio', group: 'valuation', direction: 0 },
+]
+
+/** The metrics of one group, in table order. */
+export function metricsInGroup(group: MetricGroup): Metric[] {
+  return METRICS.filter((metric) => metric.group === group)
+}
 
 /** The fiscal years that all 10 companies have. */
 export const FISCAL_YEARS = [2013, 2014, 2015]

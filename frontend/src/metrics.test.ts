@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMetric, METRICS, metricValue } from './metrics.ts'
+import { formatMetric, METRIC_GROUPS, METRICS, metricsInGroup, metricValue } from './metrics.ts'
 import { company, year } from './testData.ts'
 
 const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [
@@ -11,6 +11,20 @@ describe('metrics', () => {
   it('defines each of the 10 metrics once', () => {
     expect(METRICS).toHaveLength(10)
     expect(new Set(METRICS.map((m) => m.key)).size).toBe(10)
+  })
+
+  it('sorts the metrics into the groups size, performance and valuation', () => {
+    expect(METRIC_GROUPS.map((g) => g.label)).toEqual(['Size', 'Performance', 'Valuation'])
+    const keys = (group: 'size' | 'performance' | 'valuation') => metricsInGroup(group).map((m) => m.key)
+    expect(keys('size')).toEqual(['estimatedMarketCap', 'revenue', 'netIncome', 'freeCashFlow'])
+    expect(keys('performance')).toEqual(['netMargin', 'roe', 'revenueGrowth', 'currentRatio', 'debtToEquity'])
+    expect(keys('valuation')).toEqual(['peRatio'])
+  })
+
+  it('gives a better direction only to performance metrics', () => {
+    for (const metric of METRICS) {
+      expect(metric.direction !== 0).toBe(metric.group === 'performance')
+    }
   })
 
   it('finds the value for the selected fiscal year', () => {

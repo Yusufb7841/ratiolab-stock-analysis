@@ -63,8 +63,9 @@ function ComparePage() {
       </div>
       <CompareMatrix companies={pickedCompanies(companies, picks)} fiscalYear={fiscalYear} />
       <p className="footnote">
-        Highlighted: the better value, only where higher (or, for debt-to-equity, lower) is clearly better. Market cap,
-        revenue, net income and P/E are not highlighted. Market cap is estimated. N/A: not available in the dataset.
+        Highlighted: the better value of the performance ratios (higher is better; for debt-to-equity, lower). Size and
+        valuation are not highlighted: amounts mostly show how big a company is, and a low or high P/E can mean good or
+        bad. Market cap is estimated. N/A: not available in the dataset.
       </p>
     </section>
   )

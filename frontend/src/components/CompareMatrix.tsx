@@ -1,6 +1,7 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { bestPositions } from '../compare.ts'
-import { formatMetric, METRICS, metricValue } from '../metrics.ts'
+import { formatMetric, METRIC_GROUPS, metricsInGroup, metricValue } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
 
 interface CompareMatrixProps {
@@ -9,7 +10,10 @@ interface CompareMatrixProps {
   fiscalYear: number
 }
 
-/** One row per metric, one column per company. The better value is highlighted where the direction is clear. */
+/**
+ * One row per metric, one column per company, in the groups Size, Performance and Valuation.
+ * Only the performance group highlights the better value.
+ */
 function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
   return (
     <div className="table-wrap">
@@ -29,23 +33,40 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
           </tr>
         </thead>
         <tbody>
-          {METRICS.map((metric) => {
-            const values = companies.map((company) => metricValue(company, fiscalYear, metric.key))
-            const best = bestPositions(values, metric.direction)
+          {METRIC_GROUPS.map((group) => {
+            const metrics = metricsInGroup(group.key)
+            const highlighted = metrics.some((metric) => metric.direction !== 0)
             return (
-              <tr key={metric.key}>
-                <td>{metric.label}</td>
-                {values.map((value, position) => {
-                  const isBest = best.includes(position)
-                  const classes = ['num', value === null ? 'na' : '', isBest ? 'best' : ''].filter(Boolean).join(' ')
+              <Fragment key={group.key}>
+                <tr className="group-row">
+                  <th colSpan={companies.length + 1}>
+                    {group.label}
+                    {highlighted && <span className="group-note"> · better value highlighted</span>}
+                  </th>
+                </tr>
+                {metrics.map((metric) => {
+                  const values = companies.map((company) => metricValue(company, fiscalYear, metric.key))
+                  const best = bestPositions(values, metric.direction)
                   return (
-                    <td key={companies[position].ticker} className={classes}>
-                      {formatMetric(metric.kind, value)}
-                      {isBest && <span className="visually-hidden"> (better)</span>}
-                    </td>
+                    <tr key={metric.key}>
+                      <td>
+                        {metric.label}
+                        {metric.direction === -1 && <span className="metric-hint">lower is better</span>}
+                      </td>
+                      {values.map((value, position) => {
+                        const isBest = best.includes(position)
+                        const classes = ['num', value === null ? 'na' : '', isBest ? 'best' : ''].filter(Boolean).join(' ')
+                        return (
+                          <td key={companies[position].ticker} className={classes}>
+                            {formatMetric(metric.kind, value)}
+                            {isBest && <span className="visually-hidden"> (better)</span>}
+                          </td>
+                        )
+                      })}
+                    </tr>
                   )
                 })}
-              </tr>
+              </Fragment>
             )
           })}
         </tbody>
