@@ -1,10 +1,11 @@
 import type { EChartsOption } from 'echarts'
 import { useState } from 'react'
 import { cssColor } from '../colors.ts'
-import { formatDate, formatPercent } from '../format.ts'
+import { formatDate } from '../format.ts'
 import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
 import { priceTooltipHtml } from '../tooltip.ts'
 import type { PricePoint } from '../types.ts'
+import ChangeLabel from './ChangeLabel.tsx'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
 
@@ -69,11 +70,7 @@ function PriceChart({ prices }: PriceChartProps) {
     <div className="panel">
       <div className="chart-header">
         <p className="price-change">
-          {change !== null && (
-            <span className={rising ? 'pos' : 'neg'}>
-              {rising ? '▲' : '▼'} {formatPercent(change, true)}
-            </span>
-          )}{' '}
+          {change !== null && <ChangeLabel change={change} />}{' '}
           <span className="muted">
             {formatDate(firstDate)} – {formatDate(lastDate)}
           </span>

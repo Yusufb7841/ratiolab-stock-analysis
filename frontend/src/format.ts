@@ -45,6 +45,20 @@ export function formatPercent(value: number | null, withSign = false): string {
   return withSign ? '+' + percent : percent
 }
 
+/**
+ * A price change with an arrow, so it never depends on colour alone: 0.079 → "▲ +7.9%", -0.087 → "▼ −8.7%".
+ * Exactly 0 has no arrow: "0.0%".
+ */
+export function formatChange(change: number): string {
+  if (change > 0) {
+    return '▲ ' + formatPercent(change, true)
+  }
+  if (change < 0) {
+    return '▼ ' + formatPercent(change, true)
+  }
+  return formatPercent(0)
+}
+
 /** Ratio with two decimals: 1.108770 → "1.11". */
 export function formatRatio(value: number | null): string {
   if (value === null) {

@@ -14,6 +14,11 @@
   --accent-soft: #eef2ff;
   --pos: #067647;
   --neg: #b42318;
+  /* Light shades for small price changes in the Dashboard market map (dark text on them; white text on --pos/--neg).
+     Light green and light red differ clearly for normal vision (ΔE 22) but not for red-green colour blindness,
+     so every box also shows ▲/▼ and the signed percentage. */
+  --pos-light: #75e0a7;
+  --neg-light: #fda29b;
   /* Bar colours in this fixed order. Checked with a palette validator on white: contrast >= 3:1,
      distinguishable with colour blindness (worst pair ΔE 13.8, target >= 8). */
   --c1: #2952e3;
@@ -810,4 +815,103 @@ h2 {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Dashboard: the market map on the left, the two top-3 lists on the right; stacked on narrow screens */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.dashboard-side {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Colour legend of the market map: four small swatches in one row */
+.shade-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.shade-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shade-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Top-3 lists: rank, name with ticker, value on the right; the whole row is a link */
+.top-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.top-item:hover .top-name {
+  color: var(--accent);
+}
+
+.top-rank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.top-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.top-name .ticker {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.top-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

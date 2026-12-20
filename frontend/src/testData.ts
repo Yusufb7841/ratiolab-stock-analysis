@@ -14,6 +14,12 @@ export function year(fiscalYear: number, values: Partial<FinancialYear>): Financ
   return { ...emptyYear, fiscalYear, ...values }
 }
 
-export function company(ticker: string, name: string, sector: string, financialYears: FinancialYear[] = []): CompanySummary {
-  return { ticker, name, sector, subIndustry: null, financialYears }
+export function company(
+  ticker: string,
+  name: string,
+  sector: string,
+  financialYears: FinancialYear[] = [],
+  priceChange1y: number | null = null,
+): CompanySummary {
+  return { ticker, name, sector, subIndustry: null, priceChange1y, financialYears }
 }

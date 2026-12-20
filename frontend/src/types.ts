@@ -40,8 +40,10 @@ export interface Company {
   subIndustry: string | null
 }
 
-/** One entry of GET /api/companies: the company plus all its fiscal years */
+/** One entry of GET /api/companies: the company plus its 1-year price change and all its fiscal years */
 export interface CompanySummary extends Company {
+  /** Change of the split-adjusted close from 30 Dec 2015 to 30 Dec 2016 (0.079 = +7.9 %), null if a price is missing */
+  priceChange1y: number | null
   financialYears: FinancialYear[]
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comparisonTooltipHtml, explorerTooltipHtml, historyTooltipHtml, priceTooltipHtml } from './tooltip.ts'
+import { comparisonTooltipHtml, explorerTooltipHtml, historyTooltipHtml, marketMapTooltipHtml, priceTooltipHtml } from './tooltip.ts'
 
 const rows = [
   { label: 'AAPL', color: '#2952e3', change: 0.07920238538948943, close: 115.82 },
@@ -60,5 +60,18 @@ describe('explorer tooltip', () => {
     expect(html).toContain('<div class="tooltip-date">Apple Inc.</div>')
     expect(html).toContain('<td>Revenue growth</td><td class="tooltip-value">+27.9%</td>')
     expect(html).toContain('<td>Net margin</td><td class="tooltip-value">22.8%</td>')
+  })
+})
+
+describe('market map tooltip', () => {
+  it('shows the company name, the market cap and the price change with an arrow', () => {
+    const html = marketMapTooltipHtml('Apple Inc.', 660_002_767_953, 0.0792)
+    expect(html).toContain('<div class="tooltip-date">Apple Inc.</div>')
+    expect(html).toContain('<td>Market cap FY2015</td><td class="tooltip-value">$660.0B</td>')
+    expect(html).toContain('<td>Price change 2016</td><td class="tooltip-change pos">▲ +7.9%</td>')
+  })
+
+  it('shows N/A in grey when the price change is missing', () => {
+    expect(marketMapTooltipHtml('Test Inc.', 1e9, null)).toContain('<td class="tooltip-na">N/A</td>')
   })
 })
