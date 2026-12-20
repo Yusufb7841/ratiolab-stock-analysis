@@ -1,6 +1,7 @@
 import { formatDate } from '../format.ts'
 import { formatMetric, METRIC_GROUPS, metricsInGroup } from '../metrics.ts'
 import type { FinancialYear } from '../types.ts'
+import MetricName from './MetricName.tsx'
 
 interface MetricsTableProps {
   financialYears: FinancialYear[]
@@ -28,7 +29,10 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
           {columns}
           <thead>
             <tr>
-              <th>Metric</th>
+              <th>
+                Metric
+                <span className="column-hint">click a name for details</span>
+              </th>
               {financialYears.map((year) => (
                 <th key={year.fiscalYear} className="num">
                   FY{year.fiscalYear}
@@ -49,7 +53,9 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
               <tbody>
                 {metricsInGroup(group.key).map((metric) => (
                   <tr key={metric.key}>
-                    <td>{metric.label}</td>
+                    <td>
+                      <MetricName metricKey={metric.key} />
+                    </td>
                     {financialYears.map((year) => {
                       const value = year[metric.key]
                       return (

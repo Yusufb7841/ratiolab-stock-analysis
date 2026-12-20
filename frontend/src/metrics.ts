@@ -30,6 +30,11 @@ export interface Metric {
    * and a low or high P/E can mean good or bad.
    */
   direction: 1 | -1 | 0
+  /** The explanation that opens when the metric name is clicked, and on the Rankings page */
+  meaning: string
+  /** How the value is calculated, with the column names of fundamentals.csv */
+  formula: string
+  howToRead: string
 }
 
 export const METRIC_GROUPS: { key: MetricGroup; label: string }[] = [
@@ -40,16 +45,107 @@ export const METRIC_GROUPS: { key: MetricGroup; label: string }[] = [
 
 // In group order; tables show the metrics in this order.
 export const METRICS: Metric[] = [
-  { key: 'estimatedMarketCap', label: 'Market cap (est.)', kind: 'money', group: 'size', direction: 0 },
-  { key: 'revenue', label: 'Revenue', kind: 'money', group: 'size', direction: 0 },
-  { key: 'netIncome', label: 'Net income', kind: 'money', group: 'size', direction: 0 },
-  { key: 'freeCashFlow', label: 'Free cash flow', kind: 'money', group: 'size', direction: 0 },
-  { key: 'netMargin', label: 'Net margin', kind: 'percent', group: 'performance', direction: 1 },
-  { key: 'roe', label: 'Return on equity', kind: 'percent', group: 'performance', direction: 1 },
-  { key: 'revenueGrowth', label: 'Revenue growth', kind: 'growth', group: 'performance', direction: 1 },
-  { key: 'currentRatio', label: 'Current ratio', kind: 'ratio', group: 'performance', direction: 1 },
-  { key: 'debtToEquity', label: 'Debt-to-equity', kind: 'ratio', group: 'performance', direction: -1 },
-  { key: 'peRatio', label: 'P/E ratio', kind: 'ratio', group: 'valuation', direction: 0 },
+  {
+    key: 'estimatedMarketCap',
+    label: 'Market cap (est.)',
+    kind: 'money',
+    group: 'size',
+    direction: 0,
+    meaning:
+      'What the stock market valued the whole company at, at the end of the fiscal year. Estimated, because the share count is an average for the year.',
+    formula: 'Estimated Shares Outstanding × valuation price (unadjusted close on the last trading day up to the period end)',
+    howToRead: 'Shows size, not quality: bigger is neither better nor worse.',
+  },
+  {
+    key: 'revenue',
+    label: 'Revenue',
+    kind: 'money',
+    group: 'size',
+    direction: 0,
+    meaning: 'Total sales in the fiscal year, the "top line".',
+    formula: 'Total Revenue',
+    howToRead: 'Shows size. Watch how it changes over the years.',
+  },
+  {
+    key: 'netIncome',
+    label: 'Net income',
+    kind: 'money',
+    group: 'size',
+    direction: 0,
+    meaning: 'Profit after all costs, interest and taxes, the "bottom line".',
+    formula: 'Net Income',
+    howToRead: 'Shows size. Can jump because of one-time gains, for example Pfizer in FY2013.',
+  },
+  {
+    key: 'freeCashFlow',
+    label: 'Free cash flow',
+    kind: 'money',
+    group: 'size',
+    direction: 0,
+    meaning: 'Cash left after paying for equipment and buildings.',
+    formula: 'Net Cash Flow-Operating + Capital Expenditures (capital expenditures are negative in the data)',
+    howToRead: 'An amount, so it mostly shows size. Negative means the company spent more on investments than it earned in cash.',
+  },
+  {
+    key: 'netMargin',
+    label: 'Net margin',
+    kind: 'percent',
+    group: 'performance',
+    direction: 1,
+    meaning: 'How many cents of profit each dollar of sales produced.',
+    formula: 'Net Income ÷ Total Revenue',
+    howToRead: 'Higher is better. Compare companies in the same sector, because margins differ a lot between industries.',
+  },
+  {
+    key: 'roe',
+    label: 'Return on equity',
+    kind: 'percent',
+    group: 'performance',
+    direction: 1,
+    meaning: "Profit relative to the shareholders' capital on the balance sheet.",
+    formula: 'Net Income ÷ Total Equity',
+    howToRead: 'Higher is better, but share buybacks or high debt can push it up.',
+  },
+  {
+    key: 'revenueGrowth',
+    label: 'Revenue growth',
+    kind: 'growth',
+    group: 'performance',
+    direction: 1,
+    meaning: 'Change in sales compared with the previous fiscal year.',
+    formula: "Total Revenue ÷ previous year's Total Revenue − 1",
+    howToRead: "Higher is better. N/A in each company's first year in the data.",
+  },
+  {
+    key: 'currentRatio',
+    label: 'Current ratio',
+    kind: 'ratio',
+    group: 'performance',
+    direction: 1,
+    meaning: 'Whether short-term assets cover the bills that are due within a year.',
+    formula: 'Total Current Assets ÷ Total Current Liabilities',
+    howToRead: 'Higher is better: above 1, the short-term assets cover the bills of the next year.',
+  },
+  {
+    key: 'debtToEquity',
+    label: 'Debt-to-equity',
+    kind: 'ratio',
+    group: 'performance',
+    direction: -1,
+    meaning: 'Borrowed money per dollar of equity.',
+    formula: '(Long-Term Debt + Short-Term Debt / Current Portion of Long-Term Debt) ÷ Total Equity',
+    howToRead: 'Lower is better: less borrowed money means less financial risk.',
+  },
+  {
+    key: 'peRatio',
+    label: 'P/E ratio',
+    kind: 'ratio',
+    group: 'valuation',
+    direction: 0,
+    meaning: 'How many dollars investors paid for one dollar of yearly profit.',
+    formula: 'Valuation price ÷ Earnings Per Share',
+    howToRead: 'Low can mean cheap or troubled, high can mean expensive or fast-growing. Compare with peers.',
+  },
 ]
 
 /** The metrics of one group, in table order. */

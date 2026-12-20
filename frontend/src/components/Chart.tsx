@@ -4,13 +4,15 @@ import { useEffect, useRef } from 'react'
 interface ChartProps {
   option: echarts.EChartsOption
   height: number
+  /** Called with the position of the clicked data point, e.g. the bar that was clicked */
+  onClick?: (dataIndex: number) => void
 }
 
 /**
  * Shows one ECharts chart. ECharts is not a React library: React only provides the <div>, and ECharts draws into it.
  * useRef keeps the <div> and the chart object between renders without causing new renders.
  */
-function Chart({ option, height }: ChartProps) {
+function Chart({ option, height, onClick }: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<echarts.ECharts | null>(null)
 
@@ -36,6 +38,17 @@ function Chart({ option, height }: ChartProps) {
   useEffect(() => {
     chartRef.current?.setOption({ animation: false, aria: { enabled: true }, ...option }, { notMerge: true })
   }, [option])
+
+  // Clicks on a data point reach the page through onClick (connected again when the function changes).
+  useEffect(() => {
+    const chart = chartRef.current
+    if (!chart || !onClick) return
+    const handleClick = (params: echarts.ECElementEvent) => onClick(params.dataIndex)
+    chart.on('click', handleClick)
+    return () => {
+      chart.off('click', handleClick)
+    }
+  }, [onClick])
 
   return <div ref={containerRef} style={{ height }} />
 }

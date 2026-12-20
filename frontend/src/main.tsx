@@ -7,6 +7,7 @@ import CompaniesPage from './pages/CompaniesPage.tsx'
 import CompanyPage from './pages/CompanyPage.tsx'
 import ComparePage from './pages/ComparePage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
+import RankingsPage from './pages/RankingsPage.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
           <Route index element={<Navigate to="/companies" replace />} />
           <Route path="companies" element={<CompaniesPage />} />
           <Route path="companies/:ticker" element={<CompanyPage />} />
+          <Route path="rankings" element={<RankingsPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

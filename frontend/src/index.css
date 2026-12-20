@@ -6,6 +6,8 @@
   --surface-2: #f7f8fa;
   --border: #eaecf0;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
+  /* A strong ease-out curve for interface motion: reacts at once, then settles */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --text: #101828;
   --muted: #475467;
   --accent: #2952e3;
@@ -463,6 +465,157 @@ h2 {
   border-radius: 999px;
 }
 
+/* A metric name that opens its explanation. It looks like plain text; on hover or keyboard focus it turns blue
+   and gets an underline. One hint in the column header ("click a name for details") replaces a mark on every row. */
+.metric-name {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.metric-name {
+  transition: color 120ms ease;
+}
+
+.metric-name:hover,
+.metric-name:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The small hint under "Metric" in the column header */
+.column-hint {
+  display: block;
+  font-weight: 400;
+}
+
+/* The card a metric name opens. It sits in the browser's top layer, centred on the screen; the text styles are reset,
+   because the card would otherwise inherit them from where the name is (e.g. a grey header line). */
+.metric-info-card {
+  width: min(380px, calc(100vw - 32px));
+  padding: 18px 20px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.18);
+}
+
+/* Opening and closing: a short fade while the card grows from 96 % to 100 % (never from 0).
+   Opening takes 200 ms, closing is faster (150 ms). @starting-style is how the card looks at the moment it opens;
+   "allow-discrete" lets the browser keep the card visible until the closing fade has finished. */
+.metric-info-card {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+.metric-info-card:popover-open {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: 200ms;
+}
+
+@starting-style {
+  .metric-info-card:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* The light dimming behind the card fades in and out with it */
+.metric-info-card::backdrop {
+  background: rgb(16 24 40 / 0);
+  transition:
+    background-color 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.metric-info-card:popover-open::backdrop {
+  background: rgb(16 24 40 / 0.12);
+}
+
+@starting-style {
+  .metric-info-card:popover-open::backdrop {
+    background: rgb(16 24 40 / 0);
+  }
+}
+
+/* "Reduce motion" in the system settings: keep the fade, drop the growing */
+@media (prefers-reduced-motion: reduce) {
+  .metric-info-card,
+  .metric-info-card:popover-open {
+    transform: none;
+  }
+}
+
+/* The explanation text, in the card and on the Rankings page */
+.metric-explanation h3 {
+  margin: 0 24px 8px 0;
+  font-size: 16px;
+}
+
+.metric-explanation p {
+  margin: 0 0 10px;
+}
+
+.metric-explanation p:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.metric-explanation .info-label {
+  margin-bottom: 2px;
+}
+
+.info-formula {
+  padding: 6px 10px;
+  font-size: 13px;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.info-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 0 4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.info-close:hover {
+  color: var(--text);
+}
+
 /* Text for screen readers only */
 .visually-hidden {
   position: absolute;
@@ -621,4 +774,37 @@ h2 {
   color: var(--accent);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Rankings: the chart and the explanation of the metric side by side; stacked on narrow screens */
+.rank-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .rank-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rank-grid .metric-explanation {
+  font-size: 14px;
+}
+
+/* Toggle buttons on the grey page (not inside a white box) need a slightly darker background to be seen */
+.controls .segmented {
+  background: var(--border);
+}
+
+/* A group of buttons inside the row of controls, with a small label above like the dropdowns */
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
 }
