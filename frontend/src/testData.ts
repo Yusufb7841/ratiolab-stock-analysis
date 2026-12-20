@@ -19,7 +19,7 @@ export function company(
   name: string,
   sector: string,
   financialYears: FinancialYear[] = [],
-  priceChange1y: number | null = null,
+  priceChanges: Partial<Record<number, number>> = {},
 ): CompanySummary {
-  return { ticker, name, sector, subIndustry: null, priceChange1y, financialYears }
+  return { ticker, name, sector, subIndustry: null, priceChanges, financialYears }
 }

@@ -45,6 +45,16 @@ export function formatPercent(value: number | null, withSign = false): string {
   return withSign ? '+' + percent : percent
 }
 
+/** Short money for big totals: 2276360507470 → "$2.28T", 660002767953 → "$660B" (built-in compact format). */
+export function formatMoneyShort(value: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 2,
+  }).format(value)
+}
+
 /**
  * A price change with an arrow, so it never depends on colour alone: 0.079 → "▲ +7.9%", -0.087 → "▼ −8.7%".
  * Exactly 0 has no arrow: "0.0%".

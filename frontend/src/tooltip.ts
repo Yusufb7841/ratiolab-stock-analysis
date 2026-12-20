@@ -82,13 +82,13 @@ export function explorerTooltipHtml(name: string, rows: { label: string; text: s
   return `<div class="tooltip-date">${format.encodeHTML(name)}</div><table class="tooltip-table"><tbody>${body}</tbody></table>`
 }
 
-/** Dashboard market map: the company's name, its market cap and its 1-year price change (N/A in grey if missing). */
-export function marketMapTooltipHtml(name: string, marketCap: number, change: number | null): string {
+/** Dashboard market map: the company's name, its market cap and its price change in that year (N/A in grey). */
+export function marketMapTooltipHtml(name: string, year: number, marketCap: number, change: number | null): string {
   const changeHtml = change === null ? '<td class="tooltip-na">N/A</td>' : changeCell(change)
   return (
     `<div class="tooltip-date">${format.encodeHTML(name)}</div><table class="tooltip-table"><tbody>` +
-    `<tr><td>Market cap FY2015</td><td class="tooltip-value">${formatMoney(marketCap)}</td></tr>` +
-    `<tr><td>Price change 2016</td>${changeHtml}</tr>` +
+    `<tr><td>Market cap FY${year}</td><td class="tooltip-value">${formatMoney(marketCap)}</td></tr>` +
+    `<tr><td>Price change ${year}</td>${changeHtml}</tr>` +
     '</tbody></table>'
   )
 }

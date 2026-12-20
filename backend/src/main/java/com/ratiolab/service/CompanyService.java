@@ -1,10 +1,10 @@
 package com.ratiolab.service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,10 +23,6 @@ import com.ratiolab.repository.StockPriceRepository;
 @Service
 public class CompanyService {
 
-    /** The 1-year price change runs over the last year of the dataset, which ends on 2016-12-30. */
-    private static final LocalDate PRICE_CHANGE_START = LocalDate.of(2015, 12, 30);
-    private static final LocalDate PRICE_CHANGE_END = LocalDate.of(2016, 12, 30);
-
     private final CompanyRepository companyRepository;
     private final FinancialYearRepository financialYearRepository;
     private final StockPriceRepository stockPriceRepository;
@@ -39,21 +35,26 @@ public class CompanyService {
     }
 
     /**
-     * All companies sorted by ticker, each with its fiscal years sorted by year and its 1-year price change.
-     * Two queries for the companies and fiscal years, plus two small price queries per company.
+     * All companies sorted by ticker, each with its price change per year and its fiscal years sorted by year.
+     * Three queries in total: companies, fiscal years and the last price of each year.
      */
     @Transactional(readOnly = true)
     public List<CompanySummaryDto> getCompanies() {
+        List<Company> allCompanies = companyRepository.findAllByOrderByTickerAsc();
+
         Map<Long, List<FinancialYearDto>> yearsByCompanyId = new HashMap<>();
         for (FinancialYear year : financialYearRepository.findAllByOrderByFiscalYearAsc()) {
             yearsByCompanyId.computeIfAbsent(year.getCompany().getId(), id -> new ArrayList<>())
                     .add(FinancialYearDto.from(year));
         }
 
+        Map<Long, Map<Integer, Double>> priceChangesByCompanyId = priceChangesByCompanyId();
+
         List<CompanySummaryDto> companies = new ArrayList<>();
-        for (Company company : companyRepository.findAllByOrderByTickerAsc()) {
+        for (Company company : allCompanies) {
             List<FinancialYearDto> years = yearsByCompanyId.getOrDefault(company.getId(), List.of());
-            companies.add(CompanySummaryDto.from(company, priceChange1y(company), years));
+            Map<Integer, Double> priceChanges = priceChangesByCompanyId.getOrDefault(company.getId(), Map.of());
+            companies.add(CompanySummaryDto.from(company, priceChanges, years));
         }
         return companies;
     }
@@ -82,20 +83,26 @@ public class CompanyService {
     }
 
     /**
-     * The change of the split-adjusted close from 2015-12-30 to 2016-12-30, e.g. 0.079 for +7.9 %.
-     * Each date uses the last trading day on or before it. Null if the company has no price for one of them.
+     * The price change of every company in every calendar year, by company id and year (sorted by year):
+     * split-adjusted close on the last trading day of the year / close on the last trading day of the year before − 1,
+     * e.g. 0.145 for +14.5 %. The first year of a company's prices has no change, because there is no year before.
      */
-    private Double priceChange1y(Company company) {
-        StockPrice start = stockPriceRepository
-                .findFirstByCompanyAndTradeDateLessThanEqualOrderByTradeDateDesc(company, PRICE_CHANGE_START)
-                .orElse(null);
-        StockPrice end = stockPriceRepository
-                .findFirstByCompanyAndTradeDateLessThanEqualOrderByTradeDateDesc(company, PRICE_CHANGE_END)
-                .orElse(null);
-        if (start == null || end == null) {
-            return null;
+    private Map<Long, Map<Integer, Double>> priceChangesByCompanyId() {
+        Map<Long, Map<Integer, Double>> changes = new HashMap<>();
+        StockPrice previous = null; // the year-end price of the row before (same company, year before)
+        for (StockPrice yearEnd : stockPriceRepository.findLastPriceOfEachYear()) {
+            Long companyId = yearEnd.getCompany().getId();
+            int year = yearEnd.getTradeDate().getYear();
+            boolean yearBeforeExists = previous != null
+                    && previous.getCompany().getId().equals(companyId)
+                    && previous.getTradeDate().getYear() == year - 1;
+            if (yearBeforeExists) {
+                changes.computeIfAbsent(companyId, id -> new TreeMap<>())
+                        .put(year, yearEnd.getClosePrice() / previous.getClosePrice() - 1);
+            }
+            previous = yearEnd;
         }
-        return end.getClosePrice() / start.getClosePrice() - 1;
+        return changes;
     }
 
     private Company findCompany(String ticker) {

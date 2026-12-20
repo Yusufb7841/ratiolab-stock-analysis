@@ -836,30 +836,6 @@ h2 {
   }
 }
 
-/* Colour legend of the market map: four small swatches in one row */
-.shade-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.shade-legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.shade-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
 /* Top-3 lists: rank, name with ticker, value on the right; the whole row is a link */
 .top-list {
   margin: 4px 0 0;
@@ -873,8 +849,9 @@ h2 {
 
 .top-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 10px 4px;
   color: var(--text);
   text-decoration: none;
@@ -914,4 +891,64 @@ h2 {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* The thin bar under a row: its length is the value relative to the largest one in the list.
+   It starts under the name (rank circle 24 px + gap 12 px). */
+.top-bar {
+  flex-basis: 100%;
+  height: 4px;
+  margin-left: 36px;
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.top-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* Stat tiles: three key numbers in white cards above the map */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-tile {
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.stat-tile p {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stat-tile .stat-value {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A word instead of a number (the sector name) is set smaller so it fits on one line */
+.stat-tile .stat-value-text {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+.stat-note {
+  font-size: 13px;
+  color: var(--muted);
 }

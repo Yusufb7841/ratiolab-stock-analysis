@@ -73,14 +73,17 @@ class CompanyApiTest {
     }
 
     @Test
-    void returnsTheOneYearPriceChange() throws Exception {
+    void returnsThePriceChangePerYear() throws Exception {
         mockMvc.perform(get("/api/companies"))
                 .andExpect(status().isOk())
-                // Apple: 115.82 on 2016-12-30 / 107.32 on 2015-12-30 - 1
-                .andExpect(jsonPath("$[0].priceChange1y", closeTo(0.079202, DELTA), Double.class))
-                // Microsoft has no price on 2015-12-30 in the sample file, so the 2015-12-29 close (56.55) is used;
-                // its 2016-12-29 close is ignored because 2016-12-30 exists: 62.14 / 56.55 - 1
-                .andExpect(jsonPath("$[1].priceChange1y", closeTo(0.098850, DELTA), Double.class));
+                // Apple's last sample price of each year: 2014-06-09 93.70, 2015-12-30 107.32, 2016-12-30 115.82
+                .andExpect(jsonPath("$[0].priceChanges['2015']", closeTo(0.145358, DELTA), Double.class))
+                .andExpect(jsonPath("$[0].priceChanges['2016']", closeTo(0.079202, DELTA), Double.class))
+                // 2014 is Apple's first year in the sample file: no year before, so no change
+                .andExpect(jsonPath("$[0].priceChanges['2014']").doesNotExist())
+                // Microsoft: 2015-12-29 56.55 -> 2016-12-30 62.14 (its 2016-12-29 price is not the last of the year)
+                .andExpect(jsonPath("$[1].priceChanges['2016']", closeTo(0.098851, DELTA), Double.class))
+                .andExpect(jsonPath("$[1].priceChanges['2015']").doesNotExist());
     }
 
     @Test
