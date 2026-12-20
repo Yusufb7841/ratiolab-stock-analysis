@@ -47,7 +47,8 @@ function ComparePage() {
   return (
     <section>
       <h1>Compare</h1>
-      <div className="controls">
+      <p className="page-intro">Put up to three companies side by side.</p>
+      <div className="controls compare-controls">
         {picks.map((ticker, slot) => (
           <CompanySelect
             key={slot}
@@ -63,9 +64,9 @@ function ComparePage() {
       </div>
       <CompareMatrix companies={pickedCompanies(companies, picks)} fiscalYear={fiscalYear} />
       <p className="footnote">
-        Highlighted: the better value of the performance ratios (higher is better; for debt-to-equity, lower). Size and
-        valuation are not highlighted: amounts mostly show how big a company is, and a low or high P/E can mean good or
-        bad. Market cap is estimated. N/A: not available in the dataset.
+        Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one). Amounts
+        mostly show a company's size and a P/E can be read both ways, so they are not highlighted. Market cap is estimated.
+        N/A: not available in the dataset.
       </p>
     </section>
   )

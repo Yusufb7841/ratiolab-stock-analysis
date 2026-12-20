@@ -17,17 +17,17 @@ interface CompareMatrixProps {
 function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className="table compare-table">
         <thead>
           <tr>
             <th>Metric</th>
             {companies.map((company, position) => (
-              <th key={company.ticker} className="num">
-                {/* The colour of the company's dropdown (blue, orange, teal); the charts use the same colours. */}
-                <span className="dot" style={{ background: `var(--c${position + 1})` }} />{' '}
+              // The bar on top has the colour of the company's dropdown (blue, orange, teal); the charts use the same colours.
+              <th key={company.ticker} className="num company-col" style={{ borderTopColor: `var(--c${position + 1})` }}>
                 <Link to={`/companies/${company.ticker}`} className="company-link">
                   {company.name}
                 </Link>
+                <span className="ticker">{company.ticker}</span>
               </th>
             ))}
           </tr>
@@ -55,10 +55,10 @@ function CompareMatrix({ companies, fiscalYear }: CompareMatrixProps) {
                       </td>
                       {values.map((value, position) => {
                         const isBest = best.includes(position)
-                        const classes = ['num', value === null ? 'na' : '', isBest ? 'best' : ''].filter(Boolean).join(' ')
                         return (
-                          <td key={companies[position].ticker} className={classes}>
-                            {formatMetric(metric.kind, value)}
+                          <td key={companies[position].ticker} className={value === null ? 'num na' : 'num'}>
+                            {/* The better value gets a rounded "pill" with bold text, so it is not marked by colour alone. */}
+                            <span className={isBest ? 'best' : undefined}>{formatMetric(metric.kind, value)}</span>
                             {isBest && <span className="visually-hidden"> (better)</span>}
                           </td>
                         )

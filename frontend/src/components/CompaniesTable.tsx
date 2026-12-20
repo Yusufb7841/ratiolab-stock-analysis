@@ -31,13 +31,13 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort }: CompaniesTableP
         <tbody>
           {companies.map((company) => (
             <tr key={company.ticker}>
-              <td>
+              <td className="company-cell">
                 <Link to={`/companies/${company.ticker}`} className="company-link">
                   {company.name}
-                </Link>{' '}
+                </Link>
                 <span className="ticker">{company.ticker}</span>
               </td>
-              <td className="muted">{company.sector}</td>
+              <td className="muted wrap">{company.sector}</td>
               {COLUMNS.map((key) => {
                 const value = metricValue(company, fiscalYear, key)
                 return (

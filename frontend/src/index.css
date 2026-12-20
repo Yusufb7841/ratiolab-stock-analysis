@@ -2,6 +2,7 @@
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
+  --surface-2: #f9fafb;
   --border: #e4e7ec;
   --text: #101828;
   --muted: #475467;
@@ -150,6 +151,12 @@ h2 {
 }
 
 /* One row of controls above a table: search, filters, fiscal year */
+/* One sentence under a page title */
+.page-intro {
+  margin: -10px 0 20px;
+  color: var(--muted);
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -209,7 +216,7 @@ h2 {
 
 .table th,
 .table td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid var(--border);
@@ -219,6 +226,17 @@ h2 {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Column headers and long texts may wrap onto two lines, so the table fits; numbers stay on one line. */
+.table thead th,
+.table td.wrap {
+  white-space: normal;
+}
+
+.table thead th {
+  vertical-align: bottom;
+  background: var(--surface-2);
 }
 
 .table tbody tr:last-child td {
@@ -235,7 +253,7 @@ h2 {
   padding: 0;
   font: inherit;
   color: inherit;
-  white-space: nowrap;
+  text-align: inherit;
   background: none;
   border: 0;
   cursor: pointer;
@@ -254,6 +272,12 @@ h2 {
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
+}
+
+/* Company name with the ticker below it */
+.company-cell .ticker {
+  display: block;
+  font-size: 12px;
 }
 
 .company-link:hover {
@@ -307,12 +331,13 @@ h2 {
 
 /* A heading row inside a table that starts a group of metrics, e.g. "Size" */
 .table .group-row th {
-  padding-top: 16px;
+  padding-top: 14px;
+  padding-bottom: 6px;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  background: var(--bg);
+  background: var(--surface-2);
 }
 
 .group-note {
@@ -328,19 +353,53 @@ h2 {
   color: var(--muted);
 }
 
-/* Comparison: the better value gets a light background and bold text, so it is not shown by colour alone. */
-.table .best {
-  font-weight: 600;
-  background: var(--best);
+/* Compare page: three company dropdowns of equal width and the year in one row; stacked on narrow screens */
+.compare-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
 }
 
-/* A small coloured circle that links a company to its colour in the charts */
-.dot {
+@media (max-width: 700px) {
+  .compare-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Compare table: equal company columns, each with a coloured bar on top */
+.compare-table {
+  table-layout: fixed;
+}
+
+.compare-table th:first-child {
+  width: 32%;
+}
+
+.table .company-col {
+  padding-top: 12px;
+  white-space: normal;
+  border-top: 3px solid;
+}
+
+.company-col .company-link {
+  font-size: 14px;
+}
+
+.company-col .ticker {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* The better value: a rounded pill with bold text, so it is not shown by colour alone.
+   The negative margin keeps the number aligned with the numbers above and below. */
+.best {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  vertical-align: 0;
+  margin: -3px -10px;
+  padding: 3px 10px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--best);
+  border-radius: 999px;
 }
 
 /* Text for screen readers only */
