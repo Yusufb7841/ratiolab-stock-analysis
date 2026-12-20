@@ -1,47 +1,26 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { fetchCompanies } from '../api.ts'
+import { useState } from 'react'
+import { useNavigate, useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import MetricExplanation from '../components/MetricExplanation.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import RankingChart from '../components/RankingChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_FISCAL_YEAR, getMetric, type MetricKey } from '../metrics.ts'
 import { rankCompanies } from '../rankings.ts'
-import type { CompanySummary } from '../types.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 function RankingsPage() {
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { companies, companiesError } = useOutletContext<AppContext>()
   const [metricKey, setMetricKey] = useState<MetricKey>('netMargin')
   const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
   const [highFirst, setHighFirst] = useState(true)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  if (loading) {
-    return <LoadingState text="Loading the companies…" />
+  if (companiesError) {
+    return <ErrorState what="The companies" detail={companiesError} />
   }
-  if (error) {
-    return <ErrorState what="The companies" detail={error} />
+  if (!companies) {
+    return <LoadingState text="Loading the companies…" />
   }
 
   const metric = getMetric(metricKey)

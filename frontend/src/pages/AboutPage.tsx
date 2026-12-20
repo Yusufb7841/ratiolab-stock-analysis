@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
-import { fetchCompanies } from '../api.ts'
+import { useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import { fiscalYearsOf } from '../companyList.ts'
 import { formatDate } from '../format.ts'
 import { METRICS } from '../metrics.ts'
-import type { CompanySummary } from '../types.ts'
 import { ErrorState } from '../components/PageState.tsx'
 
 /**
@@ -11,23 +10,9 @@ import { ErrorState } from '../components/PageState.tsx'
  * and the formulas come from metrics.ts, so this page can never disagree with the rest of the app.
  */
 function AboutPage() {
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
+  // The list is loaded once by App; until it arrives, the table simply stays empty
+  const { companies: loaded, companiesError: error } = useOutletContext<AppContext>()
+  const companies = loaded ?? []
 
   const years = fiscalYearsOf(companies)
   const byName = [...companies].sort((a, b) => a.name.localeCompare(b.name))

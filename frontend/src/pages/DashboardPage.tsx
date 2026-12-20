@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { fetchCompanies } from '../api.ts'
+import { useState } from 'react'
+import { useNavigate, useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import MarketMap from '../components/MarketMap.tsx'
 import TopList from '../components/TopList.tsx'
@@ -9,40 +9,19 @@ import { sectorsOf } from '../companyList.ts'
 import { bestPriceChanges, dashboardStats, largestCompanies, marketMap } from '../dashboard.ts'
 import { formatMoney, formatMoneyShort, formatPercent } from '../format.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
-import type { CompanySummary } from '../types.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 /** The start page: three key numbers, the market map and the two top-3 lists, all for one year. */
 function DashboardPage() {
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { companies, companiesError } = useOutletContext<AppContext>()
   const [year, setYear] = useState(DEFAULT_FISCAL_YEAR)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  if (loading) {
-    return <LoadingState text="Loading the companies…" />
+  if (companiesError) {
+    return <ErrorState what="The companies" detail={companiesError} />
   }
-  if (error) {
-    return <ErrorState what="The companies" detail={error} />
+  if (!companies) {
+    return <LoadingState text="Loading the companies…" />
   }
 
   const map = marketMap(companies, year)

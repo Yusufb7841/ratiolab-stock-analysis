@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { fetchCompanies } from '../api.ts'
+import { useState } from 'react'
+import { useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import CompareMatrix from '../components/CompareMatrix.tsx'
 import MetricHistoryChart from '../components/MetricHistoryChart.tsx'
 import PerformanceChart from '../components/PerformanceChart.tsx'
@@ -7,42 +8,21 @@ import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_PICKS, pickedCompanies } from '../compare.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import { DEFAULT_PRICE_RANGE, type PriceRange } from '../prices.ts'
-import type { CompanySummary } from '../types.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 function ComparePage() {
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { companies, companiesError } = useOutletContext<AppContext>()
   // One ticker per dropdown; the third may be '' (none)
   const [picks, setPicks] = useState<string[]>(DEFAULT_PICKS)
   const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
   // In the page, so the chosen range stays when a company is changed
   const [range, setRange] = useState<PriceRange>(DEFAULT_PRICE_RANGE)
 
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  if (loading) {
-    return <LoadingState text="Loading the companies…" />
+  if (companiesError) {
+    return <ErrorState what="The companies" detail={companiesError} />
   }
-  if (error) {
-    return <ErrorState what="The companies" detail={error} />
+  if (!companies) {
+    return <LoadingState text="Loading the companies…" />
   }
 
   function changePick(slot: number, ticker: string) {

@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import type { AppContext } from '../appContext.ts'
-import { fetchCompanies } from '../api.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
 import SearchBox from '../components/SearchBox.tsx'
 import SectorSelect from '../components/SectorSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_SORT, filterCompanies, nextSort, sectorsOf, sortCompanies, type Sort } from '../companyList.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
-import type { CompanySummary } from '../types.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 interface CompaniesPageProps {
@@ -18,38 +16,17 @@ interface CompaniesPageProps {
 
 /** The Companies page, and with onlyWatched the Watchlist page. */
 function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
-  const { watchlist, toggleWatch } = useOutletContext<AppContext>()
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { companies, companiesError, watchlist, toggleWatch } = useOutletContext<AppContext>()
   const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
   const [search, setSearch] = useState('')
   const [sector, setSector] = useState('')
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT)
 
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
-
-  if (loading) {
-    return <LoadingState text="Loading the companies…" />
+  if (companiesError) {
+    return <ErrorState what="The companies" detail={companiesError} />
   }
-  if (error) {
-    return <ErrorState what="The companies" detail={error} />
+  if (!companies) {
+    return <LoadingState text="Loading the companies…" />
   }
 
   // Worked out on every render from the state above, so it is never stored twice.
