@@ -1,9 +1,10 @@
-import { format, type EChartsOption } from 'echarts'
+import type { EChartsOption } from 'echarts'
 import { useEffect, useState } from 'react'
 import { fetchPrices } from '../api.ts'
 import { cssColor } from '../colors.ts'
-import { formatPercent, formatPercentAxis, formatPrice } from '../format.ts'
+import { formatPercent, formatPercentAxis } from '../format.ts'
 import { changeSinceStart, pricesInRange, type PriceRange } from '../prices.ts'
+import { comparisonTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
@@ -64,7 +65,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     // Room on the right for the labels at the end of the lines
     grid: { left: 8, right: 84, top: 36, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     legend: { top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 3, textStyle: { color: cssColor('--muted') } },
-    // One tooltip per day: the change since the start and the real price of every company
+    // One tooltip per day: a small table with the change and the real price of every company
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
@@ -72,11 +73,9 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
         const date = (list[0].value as [string, number, number])[0]
         const rows = list.map((item) => {
           const [, change, close] = item.value as [string, number, number]
-          // Company names are data, so they are escaped before they go into the tooltip's HTML.
-          const name = format.encodeHTML(item.seriesName ?? '')
-          return `${item.marker} ${name}: <strong>${formatPercent(change, true)}</strong> · ${formatPrice(close)}`
+          return { name: item.seriesName ?? '', color: String(item.color), change, close }
         })
-        return [date, ...rows].join('<br>')
+        return comparisonTooltipHtml(date, rows)
       },
     },
     xAxis: {

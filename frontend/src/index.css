@@ -528,6 +528,57 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Tooltip of the comparison chart: one row per company, the numbers in aligned columns */
+.tooltip-date {
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tooltip-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-table th,
+.tooltip-table td {
+  padding: 2px 0 2px 14px;
+  text-align: right;
+}
+
+.tooltip-table th:first-child,
+.tooltip-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+  color: var(--text);
+}
+
+.tooltip-table th {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tooltip-change {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tooltip-price {
+  color: var(--muted);
+}
+
+/* A short line in the company's colour, like the line in the chart */
+.tooltip-key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
 /* Buttons that work like tabs, e.g. the time ranges. aria-pressed marks the selected one. */
 .segmented {
   display: inline-flex;
