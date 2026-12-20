@@ -60,6 +60,13 @@ const ICONS = {
       <path d="M10 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.3l5-.7z" />
     </Icon>
   ),
+  // an "i" in a circle
+  about: (
+    <Icon>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 9v4.5M10 6.5v.01" />
+    </Icon>
+  ),
   // axes with dots
   explore: (
     <Icon>
@@ -126,6 +133,11 @@ function Sidebar({ watchCount }: SidebarProps) {
           </div>
         ))}
       </nav>
+      {/* At the bottom, apart from the pages: information about the data behind them */}
+      <NavLink to="/about" className="nav-link nav-bottom">
+        {ICONS.about}
+        About Data
+      </NavLink>
     </aside>
   )
 }

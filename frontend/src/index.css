@@ -70,6 +70,9 @@ h2 {
 .sidebar {
   position: sticky;
   top: 0;
+  /* a column, so the About Data link can sit at the bottom */
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   overflow-y: auto;
   padding: 18px 12px;
@@ -116,6 +119,11 @@ h2 {
   height: 18px;
 }
 
+/* About Data: pushed to the bottom of the sidebar */
+.nav-bottom {
+  margin-top: auto;
+}
+
 /* The number of companies on the watchlist, at the right end of its link */
 .nav-count {
   min-width: 20px;
@@ -157,6 +165,7 @@ h2 {
   .sidebar {
     position: static;
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
@@ -177,6 +186,10 @@ h2 {
 
   .nav-group {
     display: none;
+  }
+
+  .nav-bottom {
+    margin-top: 0;
   }
 
   .app-main {
@@ -274,7 +287,8 @@ h2 {
   background: var(--surface-2);
 }
 
-.table tbody tr:last-child td {
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
   border-bottom: 0;
 }
 
@@ -1124,5 +1138,21 @@ section > .stat-tiles + .panel {
 .table .star-col {
   width: 1%;
   padding-right: 0;
+}
+
+/* About Data page: readable line length for the text, a plain list for the limitations */
+.about .panel > p {
+  max-width: 75ch;
+  margin: 8px 0 0;
+}
+
+.about-list {
+  max-width: 75ch;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.about-list li + li {
+  margin-top: 8px;
 }
 

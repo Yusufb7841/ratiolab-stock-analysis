@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SORT, filterCompanies, matchesSearch, nextSort, sectorsOf, sortCompanies } from './companyList.ts'
+import { DEFAULT_SORT, filterCompanies, fiscalYearsOf, matchesSearch, nextSort, sectorsOf, sortCompanies } from './companyList.ts'
 import { company, year } from './testData.ts'
 
 // Small test list. The values are made up for the tests; Microsoft has no FY2015 net margin on purpose.
@@ -78,3 +78,12 @@ describe('sorting', () => {
     expect(nextSort({ key: 'netMargin', ascending: false }, 'netMargin')).toEqual({ key: 'netMargin', ascending: true })
   })
 })
+
+describe('fiscal years of all companies', () => {
+  it('lists every fiscal year once, in order', () => {
+    const merck = company('MRK', 'Merck & Co.', 'Health Care', [year(2012, {}), year(2013, {})])
+    const apple = company('AAPL', 'Apple Inc.', 'Information Technology', [year(2013, {}), year(2016, {})])
+    expect(fiscalYearsOf([apple, merck])).toEqual([2012, 2013, 2016])
+  })
+})
+
