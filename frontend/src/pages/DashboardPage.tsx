@@ -5,10 +5,12 @@ import ChangeLabel from '../components/ChangeLabel.tsx'
 import MarketMap from '../components/MarketMap.tsx'
 import TopList from '../components/TopList.tsx'
 import YearSelect from '../components/YearSelect.tsx'
+import { sectorsOf } from '../companyList.ts'
 import { bestPriceChanges, dashboardStats, largestCompanies, marketMap } from '../dashboard.ts'
 import { formatMoney, formatMoneyShort, formatPercent } from '../format.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
+import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 /** The start page: three key numbers, the market map and the two top-3 lists, all for one year. */
 function DashboardPage() {
@@ -37,10 +39,10 @@ function DashboardPage() {
   }, [])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <LoadingState text="Loading the companies…" />
   }
   if (error) {
-    return <p className="error">The companies could not be loaded. {error}</p>
+    return <ErrorState what="The companies" detail={error} />
   }
 
   const map = marketMap(companies, year)
@@ -50,7 +52,9 @@ function DashboardPage() {
   return (
     <section>
       <h1>Dashboard</h1>
-      <p className="page-intro">Ten S&amp;P 500 companies from four sectors at a glance.</p>
+      <p className="page-intro">
+        {companies.length} S&amp;P 500 companies from {sectorsOf(companies).length} sectors at a glance.
+      </p>
       <div className="controls">
         <YearSelect value={year} onChange={setYear} />
       </div>

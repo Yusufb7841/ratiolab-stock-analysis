@@ -4,6 +4,7 @@ import { fiscalYearsOf } from '../companyList.ts'
 import { formatDate } from '../format.ts'
 import { METRICS } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
+import { ErrorState } from '../components/PageState.tsx'
 
 /**
  * Where the numbers come from and what they cannot tell you. Mostly text; the fiscal-year table is built from the API
@@ -45,17 +46,17 @@ function AboutPage() {
             kaggle.com/datasets/dgawlik/nyse
           </a>
           ). It contains daily prices from 4 Jan 2010 to 30 Dec 2016 and annual financial statements for fiscal years
-          2012–2016. RatioLab imports the original CSV files once at startup and shows ten of the companies.
+          2012–2016. RatioLab imports the original CSV files once at startup and shows {companies.length || 'some'} of the companies.
         </p>
       </div>
 
       <div className="panel">
         <h2 className="panel-title">Fiscal years per company</h2>
         <p className="panel-subtitle muted">
-          The last day of each fiscal year. FY2013–FY2015 exist for all ten companies, so those can be chosen on the
+          The last day of each fiscal year. FY2013–FY2015 exist for every company, so those can be chosen on the
           other pages.
         </p>
-        {error && <p className="error">The companies could not be loaded. {error}</p>}
+        {error && <ErrorState what="The companies" detail={error} />}
         {companies.length > 0 && (
           <div className="table-wrap">
             <table className="table">
@@ -146,7 +147,7 @@ function AboutPage() {
             in FY2013 (close to zero, so its P/E is 7,733).
           </li>
           <li>
-            The ten companies were chosen to be well known, to come from four sectors and to have clean data. This is
+            The companies were chosen to be well known, to come from different sectors and to have clean data. This is
             neither an investment recommendation nor a rating of the companies.
           </li>
           <li>The watchlist is saved in this browser only; another browser or computer starts with an empty list.</li>

@@ -8,6 +8,7 @@ import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_FISCAL_YEAR, getMetric, type MetricKey } from '../metrics.ts'
 import { rankCompanies } from '../rankings.ts'
 import type { CompanySummary } from '../types.ts'
+import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 function RankingsPage() {
   const [companies, setCompanies] = useState<CompanySummary[]>([])
@@ -37,10 +38,10 @@ function RankingsPage() {
   }, [])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <LoadingState text="Loading the companies…" />
   }
   if (error) {
-    return <p className="error">The companies could not be loaded. {error}</p>
+    return <ErrorState what="The companies" detail={error} />
   }
 
   const metric = getMetric(metricKey)
@@ -49,7 +50,7 @@ function RankingsPage() {
   return (
     <section>
       <h1>Rankings</h1>
-      <p className="page-intro">All ten companies ordered by one metric.</p>
+      <p className="page-intro">All companies ordered by one metric.</p>
       <div className="controls">
         <MetricSelect value={metricKey} onChange={setMetricKey} />
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />

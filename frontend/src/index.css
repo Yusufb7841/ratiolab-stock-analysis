@@ -1273,3 +1273,75 @@ section > .stat-tiles + .panel {
   gap: 10px;
 }
 
+/* Loading and error states (PageState.tsx): a card like the empty states, the same on every page */
+.state-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 20px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.state-card p {
+  margin: 0 0 4px;
+}
+
+.error-state {
+  justify-content: space-between;
+  color: var(--text);
+  box-shadow: var(--shadow), inset 4px 0 0 var(--neg);
+}
+
+.state-title {
+  font-weight: 600;
+  color: var(--neg);
+}
+
+.state-detail {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.state-button {
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--surface);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+
+.state-button:active {
+  transform: scale(0.97);
+}
+
+/* A small turning circle while loading; without movement for "reduce motion" */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+

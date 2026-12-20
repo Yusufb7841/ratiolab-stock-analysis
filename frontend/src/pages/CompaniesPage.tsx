@@ -9,6 +9,7 @@ import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_SORT, filterCompanies, nextSort, sectorsOf, sortCompanies, type Sort } from '../companyList.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import type { CompanySummary } from '../types.ts'
+import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 interface CompaniesPageProps {
   /** true: the Watchlist page, the same table limited to the starred companies (only the year can be chosen) */
@@ -45,10 +46,10 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
   }, [])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <LoadingState text="Loading the companies…" />
   }
   if (error) {
-    return <p className="error">The companies could not be loaded. {error}</p>
+    return <ErrorState what="The companies" detail={error} />
   }
 
   // Worked out on every render from the state above, so it is never stored twice.
@@ -62,7 +63,7 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
       <p className="page-intro">
         {onlyWatched
           ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'
-          : 'All ten companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
+          : 'All companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
       </p>
       <div className="controls">
         {!onlyWatched && <SearchBox value={search} onChange={setSearch} />}

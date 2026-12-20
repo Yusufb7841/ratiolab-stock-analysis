@@ -13,6 +13,7 @@ import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics
 import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
+import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
 // key={ticker} makes React treat every ticker as a new component with fresh state, so nothing from the
@@ -64,7 +65,7 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
   }, [ticker])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <LoadingState text="Loading the company…" />
   }
   if (notFound) {
     return (
@@ -77,7 +78,7 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
     )
   }
   if (error || !company) {
-    return <p className="error">The company could not be loaded. {error}</p>
+    return <ErrorState what="The company" detail={error ?? 'No data'} />
   }
 
   return (

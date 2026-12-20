@@ -9,6 +9,7 @@ import { DEFAULT_PICKS, pickedCompanies } from '../compare.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import { DEFAULT_PRICE_RANGE, type PriceRange } from '../prices.ts'
 import type { CompanySummary } from '../types.ts'
+import { ErrorState, LoadingState } from '../components/PageState.tsx'
 
 function ComparePage() {
   const [companies, setCompanies] = useState<CompanySummary[]>([])
@@ -39,10 +40,10 @@ function ComparePage() {
   }, [])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <LoadingState text="Loading the companies…" />
   }
   if (error) {
-    return <p className="error">The companies could not be loaded. {error}</p>
+    return <ErrorState what="The companies" detail={error} />
   }
 
   function changePick(slot: number, ticker: string) {

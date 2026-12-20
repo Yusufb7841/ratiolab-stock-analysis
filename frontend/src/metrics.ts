@@ -153,7 +153,7 @@ export function metricsInGroup(group: MetricGroup): Metric[] {
   return METRICS.filter((metric) => metric.group === group)
 }
 
-/** The fiscal years that all 10 companies have. */
+/** The fiscal years that every company has (FY2013–FY2015 for the ten companies in the data). */
 export const FISCAL_YEARS = [2013, 2014, 2015]
 export const DEFAULT_FISCAL_YEAR = 2015
 
