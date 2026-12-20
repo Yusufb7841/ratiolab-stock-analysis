@@ -52,6 +52,9 @@ function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
     series: [
       {
         type: 'treemap',
+        // The treemap animates even when the whole chart has animation: false, so it is switched off here as well
+        // (otherwise boxes slide and labels fade in after a year switch, showing in-between states).
+        animation: false,
         left: 0,
         right: 0,
         top: 0,
