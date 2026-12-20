@@ -14,6 +14,11 @@
   --accent-soft: #eef2ff;
   --pos: #067647;
   --neg: #b42318;
+  /* Light shades for small price changes in the Dashboard market map (dark text on them; white text on --pos/--neg).
+     Light green and light red differ clearly for normal vision (ΔE 22) but not for red-green colour blindness,
+     so every box also shows ▲/▼ and the signed percentage. */
+  --pos-light: #75e0a7;
+  --neg-light: #fda29b;
   /* Bar colours in this fixed order. Checked with a palette validator on white: contrast >= 3:1,
      distinguishable with colour blindness (worst pair ΔE 13.8, target >= 8). */
   --c1: #2952e3;
@@ -809,5 +814,141 @@ h2 {
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
+  color: var(--muted);
+}
+
+/* Dashboard: the market map on the left, the two top-3 lists on the right; stacked on narrow screens */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.dashboard-side {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Top-3 lists: rank, name with ticker, value on the right; the whole row is a link */
+.top-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.top-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.top-item:hover .top-name {
+  color: var(--accent);
+}
+
+.top-rank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.top-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.top-name .ticker {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.top-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The thin bar under a row: its length is the value relative to the largest one in the list.
+   It starts under the name (rank circle 24 px + gap 12 px). */
+.top-bar {
+  flex-basis: 100%;
+  height: 4px;
+  margin-left: 36px;
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.top-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* Stat tiles: three key numbers in white cards above the map */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-tile {
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.stat-tile p {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stat-tile .stat-value {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A word instead of a number (the sector name) is set smaller so it fits on one line */
+.stat-tile .stat-value-text {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+.stat-note {
+  font-size: 13px;
   color: var(--muted);
 }

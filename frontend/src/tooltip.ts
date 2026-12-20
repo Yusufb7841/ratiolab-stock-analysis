@@ -2,7 +2,7 @@
 // Compact on purpose: no column headers or labels, because the values speak for themselves
 // ($ = price, ▲/▼ % = change since the first day of the range shown in the chart header).
 import { format } from 'echarts'
-import { formatDate, formatPercent, formatPrice } from './format.ts'
+import { formatChange, formatDate, formatMoney, formatPrice } from './format.ts'
 
 export interface TooltipRow {
   /** Short label of the line, e.g. the ticker "AAPL" */
@@ -16,13 +16,8 @@ export interface TooltipRow {
 
 /** The change: green with ▲ when it rose, red with ▼ when it fell (never colour alone), neutral at exactly 0. */
 function changeCell(change: number): string {
-  if (change > 0) {
-    return `<td class="tooltip-change pos">▲ ${formatPercent(change, true)}</td>`
-  }
-  if (change < 0) {
-    return `<td class="tooltip-change neg">▼ ${formatPercent(change, true)}</td>`
-  }
-  return '<td class="tooltip-change">0.0%</td>'
+  const colour = change > 0 ? ' pos' : change < 0 ? ' neg' : ''
+  return `<td class="tooltip-change${colour}">${formatChange(change)}</td>`
 }
 
 /** First cell of a row: a short line in the company's colour and its label (escaped, it comes from the data). */
@@ -85,4 +80,15 @@ export function explorerTooltipHtml(name: string, rows: { label: string; text: s
     .map((row) => `<tr><td>${format.encodeHTML(row.label)}</td><td class="tooltip-value">${format.encodeHTML(row.text)}</td></tr>`)
     .join('')
   return `<div class="tooltip-date">${format.encodeHTML(name)}</div><table class="tooltip-table"><tbody>${body}</tbody></table>`
+}
+
+/** Dashboard market map: the company's name, its market cap and its price change in that year (N/A in grey). */
+export function marketMapTooltipHtml(name: string, year: number, marketCap: number, change: number | null): string {
+  const changeHtml = change === null ? '<td class="tooltip-na">N/A</td>' : changeCell(change)
+  return (
+    `<div class="tooltip-date">${format.encodeHTML(name)}</div><table class="tooltip-table"><tbody>` +
+    `<tr><td>Market cap FY${year}</td><td class="tooltip-value">${formatMoney(marketCap)}</td></tr>` +
+    `<tr><td>Price change ${year}</td>${changeHtml}</tr>` +
+    '</tbody></table>'
+  )
 }

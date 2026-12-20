@@ -40,8 +40,13 @@ export interface Company {
   subIndustry: string | null
 }
 
-/** One entry of GET /api/companies: the company plus all its fiscal years */
+/** One entry of GET /api/companies: the company plus its price change per year and all its fiscal years */
 export interface CompanySummary extends Company {
+  /**
+   * Price change per calendar year, e.g. { 2015: 0.194 } = +19.4 % during 2015 (last close of 2014 → last close of
+   * 2015, split-adjusted). A year without a value is missing (JSON object keys are text, e.g. "2015").
+   */
+  priceChanges: Partial<Record<number, number>>
   financialYears: FinancialYear[]
 }
 

@@ -4,8 +4,11 @@ import { useEffect, useRef } from 'react'
 interface ChartProps {
   option: echarts.EChartsOption
   height: number
-  /** Called with the position of the clicked data point (e.g. the bar) and the number of its series */
-  onClick?: (dataIndex: number, seriesIndex: number) => void
+  /**
+   * Called with the position of the clicked data point (e.g. the bar), the number of its series and its name
+   * (in the treemap the ticker, because its boxes are nested and have no simple position)
+   */
+  onClick?: (dataIndex: number, seriesIndex: number, name: string) => void
 }
 
 /**
@@ -43,7 +46,8 @@ function Chart({ option, height, onClick }: ChartProps) {
   useEffect(() => {
     const chart = chartRef.current
     if (!chart || !onClick) return
-    const handleClick = (params: echarts.ECElementEvent) => onClick(params.dataIndex, params.seriesIndex ?? 0)
+    const handleClick = (params: echarts.ECElementEvent) =>
+      onClick(params.dataIndex, params.seriesIndex ?? 0, params.name)
     chart.on('click', handleClick)
     return () => {
       chart.off('click', handleClick)
