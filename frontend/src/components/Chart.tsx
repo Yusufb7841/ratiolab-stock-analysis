@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react'
 interface ChartProps {
   option: echarts.EChartsOption
   height: number
-  /** Called with the position of the clicked data point, e.g. the bar that was clicked */
-  onClick?: (dataIndex: number) => void
+  /** Called with the position of the clicked data point (e.g. the bar) and the number of its series */
+  onClick?: (dataIndex: number, seriesIndex: number) => void
 }
 
 /**
@@ -43,7 +43,7 @@ function Chart({ option, height, onClick }: ChartProps) {
   useEffect(() => {
     const chart = chartRef.current
     if (!chart || !onClick) return
-    const handleClick = (params: echarts.ECElementEvent) => onClick(params.dataIndex)
+    const handleClick = (params: echarts.ECElementEvent) => onClick(params.dataIndex, params.seriesIndex ?? 0)
     chart.on('click', handleClick)
     return () => {
       chart.off('click', handleClick)

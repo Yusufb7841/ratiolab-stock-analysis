@@ -6,6 +6,7 @@ import App from './App.tsx'
 import CompaniesPage from './pages/CompaniesPage.tsx'
 import CompanyPage from './pages/CompanyPage.tsx'
 import ComparePage from './pages/ComparePage.tsx'
+import ExplorerPage from './pages/ExplorerPage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import RankingsPage from './pages/RankingsPage.tsx'
 
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="companies/:ticker" element={<CompanyPage />} />
           <Route path="rankings" element={<RankingsPage />} />
           <Route path="compare" element={<ComparePage />} />
+          <Route path="explore" element={<ExplorerPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
