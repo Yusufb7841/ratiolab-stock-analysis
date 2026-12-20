@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { fetchCompanies } from '../api.ts'
-import CompanySelect from '../components/CompanySelect.tsx'
 import CompareMatrix from '../components/CompareMatrix.tsx'
 import MetricHistoryChart from '../components/MetricHistoryChart.tsx'
 import PerformanceChart from '../components/PerformanceChart.tsx'
@@ -55,22 +54,12 @@ function ComparePage() {
   return (
     <section>
       <h1>Compare</h1>
-      <p className="page-intro">Put up to three companies side by side.</p>
-      <div className="controls compare-controls">
-        {picks.map((ticker, slot) => (
-          <CompanySelect
-            key={slot}
-            label={slot === 2 ? 'Company 3 (optional)' : `Company ${slot + 1}`}
-            companies={companies}
-            value={ticker}
-            takenTickers={picks.filter((other, index) => index !== slot && other !== '')}
-            optional={slot === 2}
-            onChange={(newTicker) => changePick(slot, newTicker)}
-          />
-        ))}
+      <p className="page-intro">Put up to three companies side by side. Pick them in the coloured column headers.</p>
+      <div className="controls">
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />
       </div>
-      <CompareMatrix companies={picked} fiscalYear={fiscalYear} />
+      {/* The companies are picked in the column headers of the matrix, so each picker sits above its values */}
+      <CompareMatrix companies={companies} picks={picks} onPick={changePick} fiscalYear={fiscalYear} />
       <p className="footnote">
         Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one). Amounts
         mostly show a company's size and a P/E can be read both ways, so they are not highlighted. Market cap is estimated.
