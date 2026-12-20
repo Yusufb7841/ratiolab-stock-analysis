@@ -89,7 +89,7 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
       <PriceChart prices={prices} />
 
       <h2>Metrics by fiscal year</h2>
-      <MetricsTable financialYears={financialYears} />
+      <MetricsTable company={company} financialYears={financialYears} />
       <p className="footnote">
         Fiscal years as reported by the company, so the period end differs between companies. Market cap is estimated.
         N/A: not available in the dataset.

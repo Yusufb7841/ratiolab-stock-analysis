@@ -1,17 +1,21 @@
+import { previousYear } from '../calculation.ts'
 import { formatDate } from '../format.ts'
-import { formatMetric, METRIC_GROUPS, metricsInGroup } from '../metrics.ts'
-import type { FinancialYear } from '../types.ts'
+import { METRIC_GROUPS, metricsInGroup } from '../metrics.ts'
+import type { Company, FinancialYear } from '../types.ts'
+import CalculationDetails from './CalculationDetails.tsx'
 import MetricName from './MetricName.tsx'
 
 interface MetricsTableProps {
+  company: Company
+  /** All fiscal years of the company, sorted by year */
   financialYears: FinancialYear[]
 }
 
 /**
  * All metrics of one company: one card with the fiscal years, then one card per metric group
- * (Size, Performance, Valuation); one column per fiscal year.
+ * (Size, Performance, Valuation); one column per fiscal year. A click on a value shows its calculation.
  */
-function MetricsTable({ financialYears }: MetricsTableProps) {
+function MetricsTable({ company, financialYears }: MetricsTableProps) {
   // The same column widths in every card, so the columns line up from card to card.
   const columns = (
     <colgroup>
@@ -31,7 +35,7 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
             <tr>
               <th>
                 Metric
-                <span className="column-hint">click a name for details</span>
+                <span className="column-hint">click a name or value for details</span>
               </th>
               {financialYears.map((year) => (
                 <th key={year.fiscalYear} className="num">
@@ -56,14 +60,16 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
                     <td>
                       <MetricName metricKey={metric.key} />
                     </td>
-                    {financialYears.map((year) => {
-                      const value = year[metric.key]
-                      return (
-                        <td key={year.fiscalYear} className={value === null ? 'num na' : 'num'}>
-                          {formatMetric(metric.kind, value)}
-                        </td>
-                      )
-                    })}
+                    {financialYears.map((year) => (
+                      <td key={year.fiscalYear} className={year[metric.key] === null ? 'num na' : 'num'}>
+                        <CalculationDetails
+                          metricKey={metric.key}
+                          company={company}
+                          year={year}
+                          previous={previousYear(financialYears, year)}
+                        />
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
