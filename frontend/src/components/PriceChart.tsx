@@ -2,9 +2,10 @@ import type { EChartsOption } from 'echarts'
 import { useState } from 'react'
 import { cssColor } from '../colors.ts'
 import { formatPercent, formatPrice } from '../format.ts'
-import { DEFAULT_PRICE_RANGE, PRICE_RANGES, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
+import { DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
 import type { PricePoint } from '../types.ts'
 import Chart from './Chart.tsx'
+import RangeButtons from './RangeButtons.tsx'
 
 interface PriceChartProps {
   /** All daily prices of the company, sorted by date */
@@ -74,13 +75,7 @@ function PriceChart({ prices }: PriceChartProps) {
             {firstDate} – {lastDate}
           </span>
         </p>
-        <div className="segmented" role="group" aria-label="Time range">
-          {PRICE_RANGES.map((item) => (
-            <button key={item} type="button" aria-pressed={item === range} onClick={() => setRange(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
+        <RangeButtons value={range} onChange={setRange} />
       </div>
       <Chart option={chartOption} height={300} />
       <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
