@@ -73,6 +73,17 @@ class CompanyApiTest {
     }
 
     @Test
+    void returnsTheOneYearPriceChange() throws Exception {
+        mockMvc.perform(get("/api/companies"))
+                .andExpect(status().isOk())
+                // Apple: 115.82 on 2016-12-30 / 107.32 on 2015-12-30 - 1
+                .andExpect(jsonPath("$[0].priceChange1y", closeTo(0.079202, DELTA), Double.class))
+                // Microsoft has no price on 2015-12-30 in the sample file, so the 2015-12-29 close (56.55) is used;
+                // its 2016-12-29 close is ignored because 2016-12-30 exists: 62.14 / 56.55 - 1
+                .andExpect(jsonPath("$[1].priceChange1y", closeTo(0.098850, DELTA), Double.class));
+    }
+
+    @Test
     void returnsOneCompanyByTicker() throws Exception {
         mockMvc.perform(get("/api/companies/AAPL"))
                 .andExpect(status().isOk())
@@ -108,7 +119,7 @@ class CompanyApiTest {
                 .andExpect(jsonPath("$[3].close", closeTo(115.82, DELTA), Double.class));
         mockMvc.perform(get("/api/companies/MSFT/prices"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(3));
     }
 
     @Test
