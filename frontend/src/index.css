@@ -1156,3 +1156,31 @@ section > .stat-tiles + .panel {
   margin-top: 8px;
 }
 
+/* Sparkline in the Companies table: a tiny line and the change of the year, the numbers aligned in one column */
+.sparkline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sparkline polyline.pos {
+  stroke: var(--pos);
+}
+
+.sparkline polyline.neg {
+  stroke: var(--neg);
+}
+
+.sparkline > span {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+

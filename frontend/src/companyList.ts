@@ -1,9 +1,10 @@
 // Search, sector filter and sorting for the Companies table. Plain functions, so they can be tested without React.
 import { metricValue, type MetricKey } from './metrics.ts'
+import { priceChangeIn } from './prices.ts'
 import type { CompanySummary } from './types.ts'
 
-/** A column the table can be sorted by: name, sector or one of the metrics. */
-export type SortKey = 'name' | 'sector' | MetricKey
+/** A column the table can be sorted by: name, one of the metrics or the price change of the year. */
+export type SortKey = 'name' | 'priceChange' | MetricKey
 
 export interface Sort {
   key: SortKey
@@ -36,7 +37,8 @@ export function sectorsOf(companies: CompanySummary[]): string[] {
 
 function sortValue(company: CompanySummary, key: SortKey, fiscalYear: number): string | number | null {
   if (key === 'name') return company.name
-  if (key === 'sector') return company.sector
+  // The price column shows the calendar year of the selected fiscal year
+  if (key === 'priceChange') return priceChangeIn(company, fiscalYear)
   return metricValue(company, fiscalYear, key)
 }
 
@@ -59,11 +61,11 @@ export function sortCompanies(companies: CompanySummary[], sort: Sort, fiscalYea
 
 /**
  * The sort after a click on a column header. The same column again flips the direction.
- * A new column starts with A → Z for text and high → low for numbers.
+ * A new column starts with A → Z for the name and high → low for numbers.
  */
 export function nextSort(current: Sort, key: SortKey): Sort {
   if (current.key === key) {
     return { key, ascending: !current.ascending }
   }
-  return { key, ascending: key === 'name' || key === 'sector' }
+  return { key, ascending: key === 'name' }
 }

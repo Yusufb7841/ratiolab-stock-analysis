@@ -20,6 +20,7 @@ export function company(
   sector: string,
   financialYears: FinancialYear[] = [],
   priceChanges: Partial<Record<number, number>> = {},
+  weeklyCloses: Partial<Record<number, number[]>> = {},
 ): CompanySummary {
-  return { ticker, name, sector, subIndustry: null, priceChanges, financialYears }
+  return { ticker, name, sector, subIndustry: null, priceChanges, weeklyCloses, financialYears }
 }
