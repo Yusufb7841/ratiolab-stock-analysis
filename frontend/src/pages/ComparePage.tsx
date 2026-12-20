@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { fetchCompanies } from '../api.ts'
 import CompanySelect from '../components/CompanySelect.tsx'
 import CompareMatrix from '../components/CompareMatrix.tsx'
+import PerformanceChart from '../components/PerformanceChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_PICKS, pickedCompanies } from '../compare.ts'
 import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
+import { DEFAULT_PRICE_RANGE, type PriceRange } from '../prices.ts'
 import type { CompanySummary } from '../types.ts'
 
 function ComparePage() {
@@ -14,6 +16,8 @@ function ComparePage() {
   // One ticker per dropdown; the third may be '' (none)
   const [picks, setPicks] = useState<string[]>(DEFAULT_PICKS)
   const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
+  // In the page, so the chosen range stays when a company is changed
+  const [range, setRange] = useState<PriceRange>(DEFAULT_PRICE_RANGE)
 
   useEffect(() => {
     // Ignore the answer if the page was closed before it arrived.
@@ -44,6 +48,8 @@ function ComparePage() {
     setPicks(picks.map((current, index) => (index === slot ? ticker : current)))
   }
 
+  const picked = pickedCompanies(companies, picks)
+
   return (
     <section>
       <h1>Compare</h1>
@@ -62,12 +68,21 @@ function ComparePage() {
         ))}
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />
       </div>
-      <CompareMatrix companies={pickedCompanies(companies, picks)} fiscalYear={fiscalYear} />
+      <CompareMatrix companies={picked} fiscalYear={fiscalYear} />
       <p className="footnote">
         Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one). Amounts
         mostly show a company's size and a P/E can be read both ways, so they are not highlighted. Market cap is estimated.
         N/A: not available in the dataset.
       </p>
+
+      <h2>Price performance</h2>
+      {/* A new key when the picks change: the chart starts fresh and loads the prices of the new companies. */}
+      <PerformanceChart
+        key={picked.map((company) => company.ticker).join(',')}
+        companies={picked}
+        range={range}
+        onRangeChange={setRange}
+      />
     </section>
   )
 }

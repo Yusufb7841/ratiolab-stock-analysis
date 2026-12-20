@@ -37,3 +37,24 @@ export function priceChange(prices: PricePoint[]): number | null {
   }
   return prices[prices.length - 1].close / prices[0].close - 1
 }
+
+/** One point of a comparison line: the change since the first day of the range, and the real price that day. */
+export interface ChangePoint {
+  date: string
+  /** Change since the first day as a fraction: 0.0792 = +7.92 % */
+  change: number
+  /** The real (split-adjusted) closing price that day, for the tooltip */
+  close: number
+}
+
+/**
+ * Every price as the change since the first day of the list, so all lines start at 0 %.
+ * Companies with very different share prices can then be compared in one chart.
+ */
+export function changeSinceStart(prices: PricePoint[]): ChangePoint[] {
+  if (prices.length === 0) {
+    return []
+  }
+  const first = prices[0].close
+  return prices.map((point) => ({ date: point.date, change: point.close / first - 1, close: point.close }))
+}

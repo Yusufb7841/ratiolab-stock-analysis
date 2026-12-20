@@ -528,6 +528,58 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Tooltips of the price charts: a small grey date, then compact rows with the numbers in aligned columns */
+.tooltip-date {
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tooltip-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-table td {
+  padding: 1px 0 1px 12px;
+  text-align: right;
+}
+
+.tooltip-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+  color: var(--text);
+}
+
+.tooltip-change {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tooltip-change.pos {
+  color: var(--pos);
+}
+
+.tooltip-change.neg {
+  color: var(--neg);
+}
+
+/* The real price: dark so it reads easily, but not bold, so the change stays the first thing you see */
+.tooltip-price {
+  color: var(--text);
+}
+
+/* A short line in the company's colour, like the line in the chart */
+.tooltip-key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
 /* Buttons that work like tabs, e.g. the time ranges. aria-pressed marks the selected one. */
 .segmented {
   display: inline-flex;

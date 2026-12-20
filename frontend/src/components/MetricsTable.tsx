@@ -1,3 +1,4 @@
+import { formatDate } from '../format.ts'
 import { formatMetric, METRIC_GROUPS, metricsInGroup } from '../metrics.ts'
 import type { FinancialYear } from '../types.ts'
 
@@ -31,7 +32,7 @@ function MetricsTable({ financialYears }: MetricsTableProps) {
               {financialYears.map((year) => (
                 <th key={year.fiscalYear} className="num">
                   FY{year.fiscalYear}
-                  <span className="period-end">ends {year.periodEnd}</span>
+                  <span className="period-end">ends {formatDate(year.periodEnd)}</span>
                 </th>
               ))}
             </tr>

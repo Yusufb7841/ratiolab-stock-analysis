@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PRICE_RANGE, priceChange, pricesInRange, PRICE_RANGES } from './prices.ts'
+import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, PRICE_RANGES } from './prices.ts'
 import type { PricePoint } from './types.ts'
 
 // Real Apple split-adjusted closes on the range start dates, plus the trading day before each start date
@@ -54,5 +54,41 @@ describe('price change', () => {
   it('is null with fewer than two prices', () => {
     expect(priceChange([])).toBeNull()
     expect(priceChange([apple[0]])).toBeNull()
+  })
+})
+
+// Real Microsoft split-adjusted closes at the start and end of the 1Y range
+const microsoft: PricePoint[] = [
+  { date: '2015-12-30', close: 56.310001 },
+  { date: '2016-12-30', close: 62.139999 },
+]
+
+describe('change since the start', () => {
+  it('starts every line at exactly 0 %, whatever the share price', () => {
+    expect(changeSinceStart(pricesInRange(apple, '1Y'))[0]).toEqual({ date: '2015-12-30', change: 0, close: 107.32 })
+    expect(changeSinceStart(microsoft)[0].change).toBe(0)
+  })
+
+  it('shows the real 1-year development (Apple +7.92 %, Microsoft +10.35 %)', () => {
+    expect(changeSinceStart(pricesInRange(apple, '1Y')).at(-1)?.change).toBeCloseTo(0.0792, 4)
+    expect(changeSinceStart(microsoft).at(-1)?.change).toBeCloseTo(0.1035, 4)
+  })
+
+  it('is negative when the price fell', () => {
+    // 2015-12-29 -> 2016-06-29: 108.74 -> 94.40
+    expect(changeSinceStart([apple[3], apple[5]])[1].change).toBeCloseTo(-0.1319, 4)
+  })
+
+  it('ends with the price change of the whole range', () => {
+    const range = pricesInRange(apple, '5Y')
+    expect(changeSinceStart(range).at(-1)?.change).toBeCloseTo(priceChange(range) as number, 12)
+  })
+
+  it('keeps the dates and the real prices, and returns an empty list for no prices', () => {
+    expect(changeSinceStart(microsoft).map((point) => [point.date, point.close])).toEqual([
+      ['2015-12-30', 56.310001],
+      ['2016-12-30', 62.139999],
+    ])
+    expect(changeSinceStart([])).toEqual([])
   })
 })
