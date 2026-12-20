@@ -57,3 +57,14 @@ export function formatPrice(value: number | null): string {
   }
   return '$' + value.toFixed(2)
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** ISO date to a readable date: "2016-06-30" → "30 Jun 2016". Only splits the text, so time zones play no role. */
+export function formatDate(isoDate: string | null): string {
+  if (isoDate === null) {
+    return NOT_AVAILABLE
+  }
+  const [year, month, day] = isoDate.split('-')
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`
+}

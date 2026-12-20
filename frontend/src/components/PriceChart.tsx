@@ -1,8 +1,9 @@
 import type { EChartsOption } from 'echarts'
 import { useState } from 'react'
 import { cssColor } from '../colors.ts'
-import { formatPercent, formatPrice } from '../format.ts'
-import { DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
+import { formatDate, formatPercent } from '../format.ts'
+import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
+import { priceTooltipHtml } from '../tooltip.ts'
 import type { PricePoint } from '../types.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
@@ -30,13 +31,14 @@ function PriceChart({ prices }: PriceChartProps) {
   const chartOption: EChartsOption = {
     // The axis labels are kept inside these margins.
     grid: { left: 8, right: 16, top: 12, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
+    // The price that day and the change since the first day of the range
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
         // With trigger 'axis', ECharts passes a list with one entry per line; this chart has one line.
         const point = Array.isArray(params) ? params[0] : params
-        const [date, close] = point.value as [string, number]
-        return `${date}<br><strong>${formatPrice(close)}</strong>`
+        const [date, close, change] = point.value as [string, number, number]
+        return priceTooltipHtml(date, close, change, firstDate)
       },
     },
     xAxis: {
@@ -54,7 +56,8 @@ function PriceChart({ prices }: PriceChartProps) {
       {
         type: 'line',
         name: 'Close',
-        data: visiblePrices.map((point) => [point.date, point.close]),
+        // [date, price, change since the first day]; the chart uses the first two, the tooltip all three
+        data: changeSinceStart(visiblePrices).map((point) => [point.date, point.close, point.change]),
         showSymbol: false,
         lineStyle: { width: 2, color: lineColor },
         itemStyle: { color: lineColor },
@@ -72,7 +75,7 @@ function PriceChart({ prices }: PriceChartProps) {
             </span>
           )}{' '}
           <span className="muted">
-            {firstDate} – {lastDate}
+            {formatDate(firstDate)} – {formatDate(lastDate)}
           </span>
         </p>
         <RangeButtons value={range} onChange={setRange} />

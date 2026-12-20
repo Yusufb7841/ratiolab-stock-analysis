@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { useEffect, useState } from 'react'
 import { fetchPrices } from '../api.ts'
 import { cssColor } from '../colors.ts'
-import { formatPercent, formatPercentAxis } from '../format.ts'
+import { formatDate, formatPercent, formatPercentAxis } from '../format.ts'
 import { changeSinceStart, pricesInRange, type PriceRange } from '../prices.ts'
 import { comparisonTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
@@ -122,7 +122,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
   return (
     <div className="panel">
       <div className="chart-header">
-        <p className="price-change muted">{startDate ? `Change since ${startDate}` : 'Loading prices…'}</p>
+        <p className="price-change muted">{startDate ? `Change since ${formatDate(startDate)}` : 'Loading prices…'}</p>
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
       {prices ? <Chart option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}

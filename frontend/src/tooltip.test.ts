@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comparisonTooltipHtml } from './tooltip.ts'
+import { comparisonTooltipHtml, priceTooltipHtml } from './tooltip.ts'
 
 const rows = [
   { name: 'Apple Inc.', color: '#2952e3', change: 0.07920238538948943, close: 115.82 },
@@ -9,7 +9,7 @@ const rows = [
 describe('comparison tooltip', () => {
   it('shows the date and one row per company with change and real price in separate columns', () => {
     const html = comparisonTooltipHtml('2016-12-30', rows)
-    expect(html).toContain('<div class="tooltip-date">2016-12-30</div>')
+    expect(html).toContain('<div class="tooltip-date">30 Dec 2016</div>')
     expect(html).toContain('<th>Change</th><th>Price</th>')
     expect(html).toContain('Apple Inc.</td><td class="tooltip-change pos">▲ +7.9%</td><td class="tooltip-price">$115.82</td>')
     expect(html).toContain('Microsoft Corp.</td><td class="tooltip-change pos">▲ +10.4%</td><td class="tooltip-price">$62.14</td>')
@@ -28,5 +28,15 @@ describe('comparison tooltip', () => {
     const html = comparisonTooltipHtml('2016-12-30', [{ ...rows[0], name: '<b>X & Y</b>' }])
     expect(html).toContain('&lt;b&gt;X &amp; Y&lt;/b&gt;')
     expect(html).not.toContain('<b>X')
+  })
+})
+
+describe('price tooltip (company page)', () => {
+  it('shows the readable date, the price and the change since the start of the range', () => {
+    // Apple on 2016-06-30 in the 1Y range: 107.32 -> 95.60
+    const html = priceTooltipHtml('2016-06-30', 95.599998, 95.599998 / 107.32 - 1, '2015-12-30')
+    expect(html).toContain('<div class="tooltip-date">30 Jun 2016</div>')
+    expect(html).toContain('<td>Price</td><td class="tooltip-price">$95.60</td>')
+    expect(html).toContain('<td>Since 30 Dec 2015</td><td class="tooltip-change neg">▼ −10.9%</td>')
   })
 })

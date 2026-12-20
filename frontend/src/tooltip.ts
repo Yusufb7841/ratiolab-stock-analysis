@@ -1,6 +1,6 @@
-// HTML for the tooltip of the comparison chart. A plain function, so it can be tested without a chart.
+// HTML for the tooltips of the price charts. Plain functions, so they can be tested without a chart.
 import { format } from 'echarts'
-import { formatPercent, formatPrice } from './format.ts'
+import { formatDate, formatPercent, formatPrice } from './format.ts'
 
 export interface TooltipRow {
   name: string
@@ -38,8 +38,19 @@ export function comparisonTooltipHtml(date: string, rows: TooltipRow[]): string 
     )
     .join('')
   return (
-    `<div class="tooltip-date">${format.encodeHTML(date)}</div>` +
+    `<div class="tooltip-date">${formatDate(date)}</div>` +
     '<table class="tooltip-table"><thead><tr><th></th><th>Change</th><th>Price</th></tr></thead>' +
     `<tbody>${body}</tbody></table>`
+  )
+}
+
+/** Tooltip of the company page's price chart: the price that day and the change since the first day of the range. */
+export function priceTooltipHtml(date: string, close: number, change: number, startDate: string): string {
+  return (
+    `<div class="tooltip-date">${formatDate(date)}</div>` +
+    '<table class="tooltip-table"><tbody>' +
+    `<tr><td>Price</td><td class="tooltip-price">${formatPrice(close)}</td></tr>` +
+    `<tr><td>Since ${formatDate(startDate)}</td>${changeCell(change)}</tr>` +
+    '</tbody></table>'
   )
 }
