@@ -1,4 +1,5 @@
 // Comparison of up to three companies: which companies are picked, and which value is highlighted as better.
+import { metricValue, type MetricKey } from './metrics.ts'
 import type { CompanySummary } from './types.ts'
 
 /** The three dropdowns: two companies, the third is optional ('' = none). */
@@ -31,4 +32,23 @@ export function bestPositions(values: (number | null)[], direction: 1 | -1 | 0):
     if (value === best) positions.push(position)
   })
   return positions
+}
+
+/**
+ * The x-axis of the metric history: every fiscal year that at least one of the companies has, once, in order.
+ * Apple and Microsoft give FY2013–FY2016; with Pfizer (FY2012–FY2015) it becomes FY2012–FY2016.
+ */
+export function historyYears(companies: CompanySummary[]): number[] {
+  const years = new Set<number>()
+  for (const company of companies) {
+    for (const year of company.financialYears) {
+      years.add(year.fiscalYear)
+    }
+  }
+  return [...years].sort((a, b) => a - b)
+}
+
+/** One value per year for one company and metric; null where the company has no value or no such year (a gap). */
+export function historyValues(company: CompanySummary, years: number[], key: MetricKey): (number | null)[] {
+  return years.map((year) => metricValue(company, year, key))
 }

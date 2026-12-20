@@ -21,13 +21,16 @@ export function formatMoneyAxis(value: number): string {
   return (value < 0 ? MINUS : '') + '$' + Math.abs(value) / 1e9 + 'B'
 }
 
-/** Short percent label with a sign for a chart axis: 0.1 → "+10%", 0 → "0%", -0.05 → "−5%". */
-export function formatPercentAxis(value: number): string {
+/** Short percent label for a chart axis: 0.2 → "20%", -0.05 → "−5%". With a sign for changes: 0.1 → "+10%". */
+export function formatPercentAxis(value: number, withSign = false): string {
   const percent = Math.round(Math.abs(value) * 1000) / 10
   if (percent === 0) {
     return '0%'
   }
-  return (value < 0 ? MINUS : '+') + percent + '%'
+  if (value < 0) {
+    return MINUS + percent + '%'
+  }
+  return (withSign ? '+' : '') + percent + '%'
 }
 
 /** Fraction to percent with one decimal: 0.228457 → "22.8%". With a sign for growth: "+27.9%". */

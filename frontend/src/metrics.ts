@@ -1,5 +1,5 @@
 // One definition per metric. Tables, rankings, charts and highlighting all read from here.
-import { formatMoney, formatPercent, formatRatio } from './format.ts'
+import { formatMoney, formatMoneyAxis, formatPercent, formatPercentAxis, formatRatio } from './format.ts'
 import type { CompanySummary } from './types.ts'
 
 export type MetricKey =
@@ -85,5 +85,19 @@ export function formatMetric(kind: MetricKind, value: number | null): string {
       return formatPercent(value, true)
     case 'ratio':
       return formatRatio(value)
+  }
+}
+
+/** Short label for a chart axis, matching the metric's kind: "$100B", "20%", "+10%", "1.5". */
+export function formatMetricAxis(kind: MetricKind, value: number): string {
+  switch (kind) {
+    case 'money':
+      return formatMoneyAxis(value)
+    case 'percent':
+      return formatPercentAxis(value)
+    case 'growth':
+      return formatPercentAxis(value, true)
+    case 'ratio':
+      return String(value)
   }
 }

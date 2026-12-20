@@ -15,12 +15,13 @@ describe('format', () => {
     expect(formatMoneyAxis(-500_000_000)).toBe('−$0.5B')
   })
 
-  it('shows short percent labels with a sign on chart axes', () => {
-    expect(formatPercentAxis(0.1)).toBe('+10%')
-    expect(formatPercentAxis(0)).toBe('0%')
+  it('shows short percent labels on chart axes, with a sign for changes', () => {
+    expect(formatPercentAxis(0.2)).toBe('20%')
+    expect(formatPercentAxis(0.1, true)).toBe('+10%')
+    expect(formatPercentAxis(0, true)).toBe('0%')
     expect(formatPercentAxis(-0.05)).toBe('−5%')
-    expect(formatPercentAxis(0.025)).toBe('+2.5%')
-    expect(formatPercentAxis(3)).toBe('+300%')
+    expect(formatPercentAxis(0.025, true)).toBe('+2.5%')
+    expect(formatPercentAxis(3, true)).toBe('+300%')
   })
 
   it('shows dates as day, short month and year', () => {

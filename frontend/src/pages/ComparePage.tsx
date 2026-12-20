@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchCompanies } from '../api.ts'
 import CompanySelect from '../components/CompanySelect.tsx'
 import CompareMatrix from '../components/CompareMatrix.tsx'
+import MetricHistoryChart from '../components/MetricHistoryChart.tsx'
 import PerformanceChart from '../components/PerformanceChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_PICKS, pickedCompanies } from '../compare.ts'
@@ -83,6 +84,9 @@ function ComparePage() {
         range={range}
         onRangeChange={setRange}
       />
+
+      <h2>Metric history</h2>
+      <MetricHistoryChart companies={picked} />
     </section>
   )
 }

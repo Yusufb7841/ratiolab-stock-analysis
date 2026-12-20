@@ -25,6 +25,11 @@ function changeCell(change: number): string {
   return '<td class="tooltip-change">0.0%</td>'
 }
 
+/** First cell of a row: a short line in the company's colour and its label (escaped, it comes from the data). */
+function labelCell(label: string, color: string): string {
+  return `<td><span class="tooltip-key" style="background: ${color}"></span>${format.encodeHTML(label)}</td>`
+}
+
 function priceCell(close: number): string {
   return `<td class="tooltip-price">${formatPrice(close)}</td>`
 }
@@ -35,7 +40,7 @@ export function comparisonTooltipHtml(date: string, rows: TooltipRow[]): string 
     .map(
       (row) =>
         '<tr>' +
-        `<td><span class="tooltip-key" style="background: ${row.color}"></span>${format.encodeHTML(row.label)}</td>` +
+        labelCell(row.label, row.color) +
         changeCell(row.change) +
         priceCell(row.close) +
         '</tr>',
@@ -50,4 +55,26 @@ export function priceTooltipHtml(date: string, close: number, change: number): s
     `<div class="tooltip-date">${formatDate(date)}</div>` +
     `<table class="tooltip-table"><tbody><tr>${priceCell(close)}${changeCell(change)}</tr></tbody></table>`
   )
+}
+
+export interface HistoryRow {
+  label: string
+  color: string
+  /** The value already formatted for the metric, e.g. "44.7%" or "N/A" */
+  text: string
+  missing: boolean
+}
+
+/** Metric history chart: the fiscal year, then one row per company with its value (N/A in grey). */
+export function historyTooltipHtml(title: string, rows: HistoryRow[]): string {
+  const body = rows
+    .map(
+      (row) =>
+        '<tr>' +
+        labelCell(row.label, row.color) +
+        `<td class="${row.missing ? 'tooltip-na' : 'tooltip-value'}">${format.encodeHTML(row.text)}</td>` +
+        '</tr>',
+    )
+    .join('')
+  return `<div class="tooltip-date">${format.encodeHTML(title)}</div><table class="tooltip-table"><tbody>${body}</tbody></table>`
 }

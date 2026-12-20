@@ -570,6 +570,16 @@ h2 {
   color: var(--text);
 }
 
+/* A metric value in the history tooltip; a missing value stays grey */
+.tooltip-value {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tooltip-na {
+  color: var(--muted);
+}
+
 /* A short line in the company's colour, like the line in the chart */
 .tooltip-key {
   display: inline-block;

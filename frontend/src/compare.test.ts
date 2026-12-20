@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { bestPositions, DEFAULT_PICKS, pickedCompanies } from './compare.ts'
+import { bestPositions, DEFAULT_PICKS, historyValues, historyYears, pickedCompanies } from './compare.ts'
 import { METRICS } from './metrics.ts'
-import { company } from './testData.ts'
+import { company, year } from './testData.ts'
 
 const companies = [
   company('AAPL', 'Apple Inc.', 'Information Technology'),
@@ -59,5 +59,45 @@ describe('highlighting the better value', () => {
     expect(keys(1)).toEqual(['netMargin', 'roe', 'revenueGrowth', 'currentRatio'])
     expect(keys(-1)).toEqual(['debtToEquity'])
     expect(keys(0)).toEqual(['estimatedMarketCap', 'revenue', 'netIncome', 'freeCashFlow', 'peRatio'])
+  })
+})
+
+// Real ROE and P/E values per fiscal year
+const appleHistory = company('AAPL', 'Apple Inc.', 'Information Technology', [
+  year(2013, { roe: 0.29977579745687943 }),
+  year(2014, { roe: 0.3542004715501089 }),
+  year(2015, { roe: 0.44735453060198566 }),
+  year(2016, { roe: 0.3562366958026963 }),
+])
+const pfizerHistory = company('PFE', 'Pfizer Inc.', 'Health Care', [
+  year(2012, { roe: 0.17930100910657149 }),
+  year(2013, { roe: 0.2883483821929836 }),
+  year(2014, { roe: 0.12811882021290025 }),
+  year(2015, { roe: 0.10754017305315204 }),
+])
+const intelHistory = company('INTC', 'Intel Corp.', 'Information Technology', [
+  year(2015, { peRatio: 14.514522821576762 }),
+  year(2016, { peRatio: null }),
+])
+
+describe('metric history', () => {
+  it('uses only the fiscal years the picked companies have', () => {
+    expect(historyYears([appleHistory])).toEqual([2013, 2014, 2015, 2016])
+    expect(historyYears([appleHistory, pfizerHistory])).toEqual([2012, 2013, 2014, 2015, 2016])
+    expect(historyYears([])).toEqual([])
+  })
+
+  it('gives one value per year and a gap (null) where a company has no such year', () => {
+    const years = historyYears([appleHistory, pfizerHistory])
+    expect(historyValues(appleHistory, years, 'roe')).toEqual([
+      null, 0.29977579745687943, 0.3542004715501089, 0.44735453060198566, 0.3562366958026963,
+    ])
+    expect(historyValues(pfizerHistory, years, 'roe')).toEqual([
+      0.17930100910657149, 0.2883483821929836, 0.12811882021290025, 0.10754017305315204, null,
+    ])
+  })
+
+  it('also leaves a gap where the value itself is missing (Intel FY2016 P/E)', () => {
+    expect(historyValues(intelHistory, [2015, 2016], 'peRatio')).toEqual([14.514522821576762, null])
   })
 })
