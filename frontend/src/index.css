@@ -1,14 +1,15 @@
-/* Every colour is a CSS variable, so the dark theme (slice 18) only has to change these values. */
+/* Every colour is a CSS variable, so the dark theme (slice 18) only has to change these values.
+   Light theme: a soft grey page, white cards with a soft shadow instead of hard borders. */
 :root {
-  --bg: #f5f6f8;
+  --bg: #f2f4f7;
   --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --border: #e4e7ec;
+  --surface-2: #f7f8fa;
+  --border: #eaecf0;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
   --text: #101828;
   --muted: #475467;
   --accent: #2952e3;
   --accent-soft: #eef2ff;
-  --best: #e3eaff;
   --pos: #067647;
   --neg: #b42318;
   /* Bar colours in this fixed order. Checked with a palette validator on white: contrast >= 3:1,
@@ -198,15 +199,16 @@ h2 {
   text-align: center;
   color: var(--muted);
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
+/* A white card around a table */
 .table-wrap {
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .table {
@@ -312,6 +314,7 @@ h2 {
 .period-end {
   display: block;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .muted,
@@ -329,21 +332,47 @@ h2 {
   color: var(--neg);
 }
 
-/* A heading row inside a table that starts a group of metrics, e.g. "Size" */
-.table .group-row th {
-  padding-top: 14px;
-  padding-bottom: 6px;
+/* Metric tables split into cards: one card with the column headers, then one card per metric group.
+   Every card has the same column widths (table-layout: fixed and the colgroup), so the columns line up. */
+.metric-cards .table {
+  table-layout: fixed;
+}
+
+.metric-cards .label-col {
+  width: 32%;
+}
+
+/* Company page: the metric names are short, so the fiscal-year columns get more room */
+.year-cards .label-col {
+  width: 25%;
+}
+
+.metric-cards thead th {
+  border-bottom: 0;
+  background: var(--surface);
+}
+
+.group-title {
+  margin: 22px 0 8px 2px;
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  background: var(--surface-2);
 }
 
-.group-note {
-  font-weight: 500;
+/* A small neutral pill next to a group title, e.g. "better value highlighted" */
+.group-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
   letter-spacing: 0;
   text-transform: none;
+  vertical-align: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
 }
 
 /* A small hint under a metric name, e.g. "lower is better" */
@@ -365,40 +394,72 @@ h2 {
   }
 }
 
-/* Compare table: equal company columns, each with a coloured bar on top */
-.compare-table {
-  table-layout: fixed;
+/* Compare: every company is a lane in its colour (--company-color), with small gaps between the lanes */
+.lanes .table-wrap {
+  padding: 0 6px;
 }
 
-.compare-table th:first-child {
-  width: 32%;
+.lanes .table {
+  border-collapse: separate;
+  border-spacing: 6px 0;
 }
 
-.table .company-col {
+.lanes .table th,
+.lanes .table td {
+  border-bottom: 0;
+}
+
+.lanes .table tbody tr + tr td {
+  border-top: 1px solid var(--border);
+}
+
+.lanes .lane {
+  background: color-mix(in oklab, var(--company-color) 5%, var(--surface));
+}
+
+.lanes .table tbody tr + tr td.lane {
+  border-top-color: color-mix(in oklab, var(--company-color) 12%, var(--surface));
+}
+
+/* The lane header: a colour bar on top, a slightly stronger tint, company name and ticker */
+.lanes thead .lane {
   padding-top: 12px;
   white-space: normal;
-  border-top: 3px solid;
+  background: color-mix(in oklab, var(--company-color) 10%, var(--surface));
+  border-top: 3px solid var(--company-color);
 }
 
-.company-col .company-link {
+.lanes thead .company-link {
   font-size: 14px;
 }
 
-.company-col .ticker {
+.lanes thead .ticker {
   display: block;
   font-size: 12px;
   font-weight: 500;
 }
 
-/* The better value: a rounded pill with bold text, so it is not shown by colour alone.
+/* Rounded lane ends */
+.lanes thead .lane,
+.lanes tbody tr:first-child .lane {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.lanes tbody tr:last-child .lane {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* The better value: a pill in the lane's colour with bold text, so it is not shown by colour alone.
    The negative margin keeps the number aligned with the numbers above and below. */
 .best {
   display: inline-block;
   margin: -3px -10px;
   padding: 3px 10px;
   font-weight: 600;
-  color: var(--accent);
-  background: var(--best);
+  color: var(--text);
+  background: color-mix(in oklab, var(--company-color, var(--accent)) 20%, var(--surface));
   border-radius: 999px;
 }
 
@@ -442,8 +503,8 @@ h2 {
 .panel {
   padding: 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .chart-header {
