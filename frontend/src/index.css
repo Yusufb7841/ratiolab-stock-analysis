@@ -119,6 +119,51 @@ h2 {
   text-decoration: none;
 }
 
+/* The name with the small "?" for the intro at its right */
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-row .brand {
+  padding-bottom: 4px;
+}
+
+.intro-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease,
+    transform 120ms var(--ease-out);
+}
+
+.intro-button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.intro-button:active {
+  transform: scale(0.92);
+}
+
 .nav-group {
   margin: 16px 12px 6px;
   font-size: 11px;
@@ -1492,32 +1537,6 @@ section > .stat-tiles + .panel {
   }
 }
 
-/* Welcome card on the Dashboard (first visit only) */
-.welcome-card {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  padding: 18px 20px;
-  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
-  border-radius: 12px;
-  box-shadow: var(--shadow), inset 4px 0 0 var(--accent);
-}
-
-.welcome-intro {
-  margin: 4px 0 10px;
-  color: var(--muted);
-}
-
-.welcome-steps {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 20px;
-}
-
 /* Smoother interaction: every page fades in briefly (short, because pages change often) … */
 .page-enter {
   animation: page-in 180ms var(--ease-out);
@@ -1561,6 +1580,471 @@ section > .stat-tiles + .panel {
   .info-close:active,
   .watch-button:active,
   .state-button:active {
+    transform: none;
+  }
+}
+
+/* Intro slides: a native <dialog> opened with showModal(); the browser dims and blurs the page behind (::backdrop) */
+.intro {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgb(16 24 40 / 0.28);
+  overflow: hidden;
+}
+
+.intro[open] {
+  animation: intro-in 280ms var(--ease-out);
+}
+
+/* a fixed colour: the backdrop does not see the page's colour variables in every browser */
+.intro::backdrop {
+  background: rgb(16 24 40 / 0.4);
+  backdrop-filter: blur(4px);
+  animation: fade-in 280ms ease-out;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The picture area keeps its tinted background; only its content moves when the slide changes */
+.intro-picture {
+  display: grid;
+  height: 230px;
+  padding: 24px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--accent) 14%, var(--surface)),
+    color-mix(in oklab, var(--accent) 4%, var(--surface))
+  );
+}
+
+.intro-picture > .intro-anim {
+  display: grid;
+  place-items: center;
+}
+
+.intro-anim.forward {
+  animation: slide-from-right 260ms var(--ease-out);
+}
+
+.intro-anim.back {
+  animation: slide-from-left 260ms var(--ease-out);
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.intro-body {
+  padding: 22px 28px 0;
+}
+
+.intro-body h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+/* room for three lines on every slide, so the buttons below do not jump */
+.intro-body p {
+  min-height: 4.5em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px 24px;
+}
+
+.intro-dots {
+  display: flex;
+}
+
+/* the button is 20 px tall to click easily; the visible dot is drawn inside it */
+.intro-dot {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.intro-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: color-mix(in oklab, var(--muted) 30%, var(--surface));
+  border-radius: 999px;
+  transition:
+    width 220ms var(--ease-out),
+    background-color 220ms ease;
+}
+
+.intro-dot[aria-current]::before {
+  width: 22px;
+  background: var(--accent);
+}
+
+.intro-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.intro-back,
+.intro-skip {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.intro-back {
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.intro-back:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.intro-skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 12px;
+  font-size: 13px;
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  border-radius: 999px;
+}
+
+.intro-skip:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* Small entrance animations inside the pictures ("backwards": hidden until their delay has passed) */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+/* Slide 1: the mark and the facts */
+.intro-hero {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.intro-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 76px;
+  height: 76px;
+  padding: 17px;
+  background: var(--accent);
+  border-radius: 20px;
+  box-shadow: 0 10px 24px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.intro-logo span {
+  width: 10px;
+  background: #fff;
+  border-radius: 3px;
+  transform-origin: bottom;
+  animation: bar-grow 500ms var(--ease-out) backwards;
+}
+
+.intro-logo span:nth-child(1) {
+  height: 40%;
+}
+
+.intro-logo span:nth-child(2) {
+  height: 70%;
+}
+
+.intro-logo span:nth-child(3) {
+  height: 100%;
+}
+
+.intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-facts li {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  animation: pop-in 320ms var(--ease-out) backwards;
+}
+
+.intro-facts strong {
+  color: var(--text);
+}
+
+/* Slide 2: the small market map */
+.intro-map {
+  display: flex;
+  gap: 3px;
+  /* narrower than the dialog, so it keeps clear of the "Skip" button */
+  width: 100%;
+  max-width: 380px;
+  height: 172px;
+}
+
+.intro-map-column {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 0;
+  gap: 3px;
+  min-width: 0;
+}
+
+.intro-map-box {
+  position: relative;
+  flex-basis: 0;
+  min-height: 0;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 4px;
+  animation: pop-in 300ms var(--ease-out) backwards;
+}
+
+/* "Click here": a mouse pointer with a ring that pulses three times */
+.intro-click {
+  position: absolute;
+  top: 55%;
+  left: 55%;
+}
+
+.intro-cursor {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgb(16 24 40 / 0.3));
+  animation: pop-in 400ms var(--ease-out) 600ms backwards;
+}
+
+.intro-ring {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 1.4s ease-out 1s 3;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Slide 3: a clicked value and its calculation card */
+.intro-calc {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.intro-calc-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.intro-calc-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.intro-calc-value {
+  position: relative;
+}
+
+/* the pointer's tip at the bottom edge of the value, so the number stays readable */
+.intro-calc-value .intro-click {
+  top: 85%;
+  left: 75%;
+}
+
+.intro-calc-value .intro-ring {
+  border-color: var(--accent);
+}
+
+.intro-calc-card {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.14);
+  transform-origin: top right;
+  animation: pop-in 320ms var(--ease-out) backwards;
+}
+
+.intro-calc-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.intro-calc-card .intro-calc-numbers {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slide 4: three lanes in the Compare colours */
+.intro-compare {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.intro-lanes {
+  display: flex;
+  gap: 12px;
+  height: 160px;
+}
+
+.intro-lane {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 6px;
+  width: 84px;
+  padding: 10px 8px 8px;
+  background: var(--surface);
+  border-top: 3px solid var(--company-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.intro-lane-head {
+  position: relative;
+}
+
+.intro-star {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--star);
+  animation: star-pop 420ms var(--ease-out) backwards;
+}
+
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+
+.intro-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 22px;
+}
+
+.intro-bar {
+  width: 100%;
+  background: var(--company-color);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: bar-grow 500ms var(--ease-out) backwards;
+}
+
+.intro-lane-value {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* "Reduce motion": the intro appears and changes slides without any movement */
+@media (prefers-reduced-motion: reduce) {
+  .intro[open],
+  .intro::backdrop,
+  .intro *,
+  .intro-button:active {
+    animation: none !important;
     transform: none;
   }
 }

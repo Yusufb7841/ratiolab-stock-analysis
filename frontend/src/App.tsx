@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { fetchCompanies } from './api.ts'
+import IntroSlides from './components/IntroSlides.tsx'
 import Sidebar from './components/Sidebar.tsx'
 import type { AppContext } from './appContext.ts'
+import { introSeen, markIntroSeen } from './intro.ts'
 import { applyTheme, currentTheme, type Theme } from './theme.ts'
 import type { CompanySummary } from './types.ts'
 import { loadWatchlist, saveWatchlist, toggleTicker } from './watchlist.ts'
@@ -45,11 +47,24 @@ function App() {
     setTheme(next)
   }
 
+  // The intro slides: open by themselves on the first visit, later from the "?" in the sidebar
+  const [introOpen, setIntroOpen] = useState(() => !introSeen())
+
+  function closeIntro() {
+    markIntroSeen()
+    setIntroOpen(false)
+  }
+
   // The pages are rendered by <Outlet />; they read these values with useOutletContext().
   const context: AppContext = { companies, companiesError, watchlist, toggleWatch, theme }
   return (
     <div className="app">
-      <Sidebar watchCount={watchlist.length} theme={theme} onToggleTheme={toggleTheme} />
+      <Sidebar
+        watchCount={watchlist.length}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onShowIntro={() => setIntroOpen(true)}
+      />
       <main className="app-main">
         {/* key: a new wrapper for every page (path), so its short fade-in starts again; choices in the address
             (?year=…) keep the same key, so changing a year does not fade the page */}
@@ -57,6 +72,8 @@ function App() {
           <Outlet context={context} />
         </div>
       </main>
+      {/* The intro shows real numbers, so it waits for the company list */}
+      {introOpen && companies && <IntroSlides companies={companies} onClose={closeIntro} />}
     </div>
   )
 }

@@ -116,15 +116,23 @@ interface SidebarProps {
   watchCount: number
   theme: Theme
   onToggleTheme: () => void
+  /** Opens the intro slides again */
+  onShowIntro: () => void
 }
 
-function Sidebar({ watchCount, theme, onToggleTheme }: SidebarProps) {
+function Sidebar({ watchCount, theme, onToggleTheme, onShowIntro }: SidebarProps) {
   return (
     <aside className="sidebar">
-      <Link to="/" className="brand">
-        <img src="/favicon.svg" alt="" width="28" height="28" />
-        RatioLab
-      </Link>
+      <div className="brand-row">
+        <Link to="/" className="brand">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          RatioLab
+        </Link>
+        {/* Small on purpose: the intro is help, not a page */}
+        <button type="button" className="intro-button" onClick={onShowIntro} aria-label="Show the intro" title="Show the intro">
+          ?
+        </button>
+      </div>
       <nav aria-label="Main navigation">
         {NAV_GROUPS.map((group) => (
           <div key={group.title} className="nav-section">

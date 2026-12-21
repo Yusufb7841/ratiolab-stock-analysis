@@ -3,7 +3,6 @@ import type { AppContext } from '../appContext.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import MarketMap from '../components/MarketMap.tsx'
 import TopList from '../components/TopList.tsx'
-import WelcomeCard from '../components/WelcomeCard.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { sectorsOf } from '../companyList.ts'
 import { bestPriceChanges, dashboardStats, largestCompanies, marketMap } from '../dashboard.ts'
@@ -39,7 +38,6 @@ function DashboardPage() {
       <p className="page-intro">
         {companies.length} S&amp;P 500 companies from {sectorsOf(companies).length} sectors at a glance.
       </p>
-      <WelcomeCard companyCount={companies.length} sectorCount={sectorsOf(companies).length} />
       <div className="controls">
         <YearSelect value={year} onChange={setYear} />
       </div>
