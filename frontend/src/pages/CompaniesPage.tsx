@@ -55,7 +55,7 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
 
   return (
     <section>
-      <h1>{onlyWatched ? 'Watchlist' : 'Companies'}</h1>
+      <h1>{onlyWatched ? 'Watchlist' : 'All companies'}</h1>
       <p className="page-intro">
         {onlyWatched
           ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'

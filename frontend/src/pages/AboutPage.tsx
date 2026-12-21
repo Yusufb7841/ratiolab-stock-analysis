@@ -19,7 +19,7 @@ function AboutPage() {
 
   return (
     <section className="about">
-      <h1>About Data</h1>
+      <h1>About the data</h1>
       <p className="page-intro">Where the numbers come from and what they cannot tell you.</p>
 
       <div className="panel">

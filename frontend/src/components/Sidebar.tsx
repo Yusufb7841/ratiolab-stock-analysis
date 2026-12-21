@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router'
 import { formatDate } from '../format.ts'
 import { LAST_TRADING_DAY } from '../prices.ts'
 import type { Theme } from '../theme.ts'
+import SegmentThumb from './SegmentThumb.tsx'
 
 /**
  * Small line icons for the pages, drawn as inline SVG (no icon library). They use "currentColor",
@@ -70,11 +71,17 @@ const ICONS = {
       <path d="M10 9v4.5M10 6.5v.01" />
     </Icon>
   ),
-  // a half-filled circle: light and dark
-  theme: (
+  // a sun with rays: light theme
+  light: (
     <Icon>
-      <circle cx="10" cy="10" r="7" />
-      <path d="M10 3a7 7 0 0 0 0 14z" fill="currentColor" />
+      <circle cx="10" cy="10" r="3.2" />
+      <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7 6 6M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3" />
+    </Icon>
+  ),
+  // a crescent moon: dark theme
+  dark: (
+    <Icon>
+      <path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z" />
     </Icon>
   ),
   // axes with dots
@@ -101,28 +108,64 @@ function NavPill() {
   )
 }
 
-// The pages in the sidebar, in groups. Each later slice adds its page here.
+// The pages in the sidebar, grouped by task: the overview alone at the top, then the two company lists (all and the
+// starred ones), then the three ways to analyse them. The first group needs no heading.
 const NAV_GROUPS = [
   {
-    title: 'Overview',
+    title: null,
+    links: [{ to: '/', label: 'Dashboard', icon: ICONS.dashboard }],
+  },
+  {
+    title: 'Companies',
     links: [
-      { to: '/', label: 'Dashboard', icon: ICONS.dashboard },
-      { to: '/companies', label: 'Companies', icon: ICONS.companies },
-      { to: '/rankings', label: 'Rankings', icon: ICONS.rankings },
+      { to: '/companies', label: 'All companies', icon: ICONS.companies },
+      { to: '/watchlist', label: 'Watchlist', icon: ICONS.watchlist },
     ],
   },
   {
     title: 'Analysis',
     links: [
+      { to: '/rankings', label: 'Rankings', icon: ICONS.rankings },
       { to: '/compare', label: 'Compare', icon: ICONS.compare },
       { to: '/explore', label: 'Chart Explorer', icon: ICONS.explore },
     ],
   },
-  {
-    title: 'Personal',
-    links: [{ to: '/watchlist', label: 'Watchlist', icon: ICONS.watchlist }],
-  },
 ]
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
+
+interface ThemeSwitchProps {
+  theme: Theme
+  onToggle: (button: HTMLElement) => void
+}
+
+/**
+ * Light | Dark as a button group like the year switch: the current theme is highlighted (the highlight slides), and a
+ * click on the other one switches. The clicked button is passed on, because the new theme spreads from there.
+ */
+function ThemeSwitch({ theme, onToggle }: ThemeSwitchProps) {
+  return (
+    <div className="segmented theme-switch" role="group" aria-label="Theme">
+      <SegmentThumb index={THEMES.findIndex((entry) => entry.value === theme)} count={THEMES.length} />
+      {THEMES.map((entry) => (
+        <button
+          key={entry.value}
+          type="button"
+          aria-pressed={entry.value === theme}
+          onClick={(event) => {
+            if (entry.value !== theme) onToggle(event.currentTarget)
+          }}
+        >
+          {ICONS[entry.value]}
+          {entry.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 interface SidebarProps {
   /** How many companies are on the watchlist; shown next to "Watchlist" when it is not 0 */
@@ -151,8 +194,8 @@ function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }
       </div>
       <nav aria-label="Main navigation">
         {NAV_GROUPS.map((group) => (
-          <div key={group.title} className="nav-section">
-            <p className="nav-group">{group.title}</p>
+          <div key={group.title ?? 'start'} className="nav-section">
+            {group.title && <p className="nav-group">{group.title}</p>}
             {/* NavLink adds the class "active" when its page (or a page below it) is open.
                 "end" for the dashboard: every page is below "/", but only "/" itself should highlight it. */}
             {group.links.map((link) => (
@@ -179,27 +222,22 @@ function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }
           </div>
         ))}
       </nav>
-      {/* At the bottom, apart from the pages: information about the data, and the theme */}
+      {/* At the bottom, apart from the pages: the data (with its date, so nobody takes the 2016 prices for today's)
+          and the theme */}
       <div className="sidebar-foot">
-        {/* So nobody takes the 2016 prices for today's prices */}
-        <p className="data-note">Data as of {formatDate(LAST_TRADING_DAY)}</p>
-        <NavLink to="/about" className="nav-link">
+        <NavLink to="/about" className="nav-link about-link">
           {({ isActive }) => (
             <>
               {isActive && <NavPill />}
               {ICONS.about}
-              About Data
+              <span className="nav-text">
+                About the data
+                <span className="nav-sub">as of {formatDate(LAST_TRADING_DAY)}</span>
+              </span>
             </>
           )}
         </NavLink>
-        <button
-          type="button"
-          className="nav-link theme-toggle"
-          onClick={(event) => onToggleTheme(event.currentTarget)}
-        >
-          {ICONS.theme}
-          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-        </button>
+        <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
       </div>
     </aside>
   )
