@@ -1,6 +1,6 @@
 import type { EChartsOption } from 'echarts'
 import { cssColor } from '../colors.ts'
-import type { ExplorerPoint } from '../explorer.ts'
+import { median, type ExplorerPoint } from '../explorer.ts'
 import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
 import { sectorColor } from '../sectors.ts'
 import { explorerTooltipHtml } from '../tooltip.ts'
@@ -36,10 +36,37 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
     splitLine: { lineStyle: { color: cssColor('--border') } },
   })
 
+  // Dashed reference lines at the median of each axis (over the companies with a dot)
+  const medianX = median(points.map((point) => point.x))
+  const medianY = median(points.map((point) => point.y))
+  const referenceLines =
+    medianX === null || medianY === null
+      ? []
+      : [
+          {
+            type: 'scatter' as const,
+            name: 'Median',
+            data: [],
+            silent: true,
+            markLine: {
+              silent: true,
+              symbol: 'none',
+              lineStyle: { type: 'dashed' as const, color: cssColor('--muted'), width: 1 },
+              label: { color: cssColor('--muted'), fontSize: 12 },
+              data: [
+                { xAxis: medianX, label: { formatter: `median ${formatMetric(xMetric.kind, medianX)}`, position: 'end' as const } },
+                // inside the chart, above the right end of the line (outside it would be cut off at the edge)
+                { yAxis: medianY, label: { formatter: `median ${formatMetric(yMetric.kind, medianY)}`, position: 'insideEndTop' as const } },
+              ],
+            },
+          },
+        ]
+
   const chartOption: EChartsOption = {
     // The axis names are kept inside the margins too (outerBoundsContain: 'all')
     grid: { left: 8, right: 24, top: 40, bottom: 8, outerBoundsMode: 'same', outerBoundsContain: 'all' },
-    legend: { top: 0, left: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { color: cssColor('--muted') } },
+    // Only the sectors in the legend (not the reference lines)
+    legend: { data: sectors, top: 0, left: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { color: cssColor('--muted') } },
     tooltip: {
       trigger: 'item',
       formatter: (params) => {
@@ -66,6 +93,8 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
       cursor: 'pointer',
     })),
   }
+  // The reference lines come after the sector series, so the click and tooltip positions of the dots stay the same
+  chartOption.series = [...(chartOption.series as object[]), ...referenceLines] as EChartsOption['series']
 
   return (
     <Chart key={theme}

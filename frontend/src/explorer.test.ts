@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_X_METRIC, DEFAULT_Y_METRIC, explorerPoints } from './explorer.ts'
+import { DEFAULT_X_METRIC, DEFAULT_Y_METRIC, explorerPoints, median } from './explorer.ts'
 import { company, year } from './testData.ts'
 
 // Real FY2015 revenue growth and net margin; FY2013 growth is N/A except for Pfizer (data from FY2012)
@@ -44,3 +44,14 @@ describe('chart explorer', () => {
     expect(points.every((p) => p.x === p.y)).toBe(true)
   })
 })
+
+describe('median for the reference lines', () => {
+  it('takes the middle value, or the mean of the two middle values', () => {
+    expect(median([0.3, 0.1, 0.2])).toBe(0.2)
+    expect(median([4, 1, 3, 2])).toBe(2.5)
+    // one far-out value does not pull the median (the average would be 7.5)
+    expect(median([1, 2, 3, 24])).toBe(2.5)
+    expect(median([])).toBeNull()
+  })
+})
+

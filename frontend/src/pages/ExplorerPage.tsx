@@ -45,7 +45,10 @@ function ExplorerPage() {
         <h2 className="panel-title">
           {getMetric(yKey).label} vs {getMetric(xKey).label.toLowerCase()}, FY{fiscalYear}
         </h2>
-        <p className="panel-subtitle muted">One dot per company, coloured by sector</p>
+        <p className="panel-subtitle muted">
+          One dot per company, coloured by sector. Dashed lines: the median of each axis, so top right is above the median
+          on both.
+        </p>
         <ExplorerChart
           points={points}
           sectors={sectorsOf(companies)}
