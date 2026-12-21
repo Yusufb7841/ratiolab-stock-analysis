@@ -2,6 +2,9 @@
 import { metricValue, type MetricKey } from './metrics.ts'
 import type { CompanySummary } from './types.ts'
 
+/** The metric the Rankings page starts with */
+export const DEFAULT_RANKING_METRIC: MetricKey = 'netMargin'
+
 export interface RankedCompany {
   company: CompanySummary
   value: number

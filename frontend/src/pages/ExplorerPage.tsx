@@ -1,19 +1,26 @@
-import { useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import ExplorerChart from '../components/ExplorerChart.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { sectorsOf } from '../companyList.ts'
 import { DEFAULT_X_METRIC, DEFAULT_Y_METRIC, explorerPoints } from '../explorer.ts'
-import { DEFAULT_FISCAL_YEAR, getMetric, type MetricKey } from '../metrics.ts'
+import { getMetric, type MetricKey } from '../metrics.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { readMetric, readYear, withParam, yearParam } from '../viewParams.ts'
 
 function ExplorerPage() {
   const { companies, companiesError } = useOutletContext<AppContext>()
-  const [xKey, setXKey] = useState<MetricKey>(DEFAULT_X_METRIC)
-  const [yKey, setYKey] = useState<MetricKey>(DEFAULT_Y_METRIC)
-  const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
+  // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
+  const [params, setParams] = useSearchParams()
+  const update = (name: string, value: string | null) =>
+    setParams((current) => withParam(current, name, value), { replace: true })
+  const xKey = readMetric(params, 'x', DEFAULT_X_METRIC)
+  const yKey = readMetric(params, 'y', DEFAULT_Y_METRIC)
+  const fiscalYear = readYear(params)
+  const setXKey = (key: MetricKey) => update('x', key === DEFAULT_X_METRIC ? null : key)
+  const setYKey = (key: MetricKey) => update('y', key === DEFAULT_Y_METRIC ? null : key)
+  const setFiscalYear = (year: number) => update('year', yearParam(year))
   const navigate = useNavigate()
 
   if (companiesError) {

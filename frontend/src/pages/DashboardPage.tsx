@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import MarketMap from '../components/MarketMap.tsx'
@@ -8,13 +7,18 @@ import YearSelect from '../components/YearSelect.tsx'
 import { sectorsOf } from '../companyList.ts'
 import { bestPriceChanges, dashboardStats, largestCompanies, marketMap } from '../dashboard.ts'
 import { formatMoney, formatMoneyShort, formatPercent } from '../format.ts'
-import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { readYear, withParam, yearParam } from '../viewParams.ts'
 
 /** The start page: three key numbers, the market map and the two top-3 lists, all for one year. */
 function DashboardPage() {
   const { companies, companiesError } = useOutletContext<AppContext>()
-  const [year, setYear] = useState(DEFAULT_FISCAL_YEAR)
+  // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
+  const [params, setParams] = useSearchParams()
+  const update = (name: string, value: string | null) =>
+    setParams((current) => withParam(current, name, value), { replace: true })
+  const year = readYear(params)
+  const setYear = (next: number) => update('year', yearParam(next))
   const navigate = useNavigate()
 
   if (companiesError) {

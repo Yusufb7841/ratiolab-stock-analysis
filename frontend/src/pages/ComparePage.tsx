@@ -1,20 +1,23 @@
 import { useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompareMatrix from '../components/CompareMatrix.tsx'
 import MetricHistoryChart from '../components/MetricHistoryChart.tsx'
 import PerformanceChart from '../components/PerformanceChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
-import { DEFAULT_PICKS, pickedCompanies } from '../compare.ts'
-import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
+import { pickedCompanies } from '../compare.ts'
 import { DEFAULT_PRICE_RANGE, type PriceRange } from '../prices.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { picksParam, readPicks, readYear, withList, withParam, yearParam } from '../viewParams.ts'
 
 function ComparePage() {
   const { companies, companiesError } = useOutletContext<AppContext>()
-  // One ticker per dropdown; the third may be '' (none)
-  const [picks, setPicks] = useState<string[]>(DEFAULT_PICKS)
-  const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
+  // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
+  const [params, setParams] = useSearchParams()
+  const update = (name: string, value: string | null) =>
+    setParams((current) => withParam(current, name, value), { replace: true })
+  const fiscalYear = readYear(params)
+  const setFiscalYear = (year: number) => update('year', yearParam(year))
   // In the page, so the chosen range stays when a company is changed
   const [range, setRange] = useState<PriceRange>(DEFAULT_PRICE_RANGE)
 
@@ -25,8 +28,12 @@ function ComparePage() {
     return <LoadingState text="Loading the companies…" />
   }
 
+  // One ticker per column, from ?c=…&c=…; the third may be '' (none)
+  const picks = readPicks(params, companies.map((company) => company.ticker))
+
   function changePick(slot: number, ticker: string) {
-    setPicks(picks.map((current, index) => (index === slot ? ticker : current)))
+    const next = picksParam(picks.map((current, index) => (index === slot ? ticker : current)))
+    setParams((current) => withList(current, 'c', next), { replace: true })
   }
 
   const picked = pickedCompanies(companies, picks)

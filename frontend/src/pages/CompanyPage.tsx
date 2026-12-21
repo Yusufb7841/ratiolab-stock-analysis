@@ -99,12 +99,18 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
             </p>
           </div>
         </div>
-        <WatchButton
-          ticker={company.ticker}
-          watched={watchlist.includes(company.ticker)}
-          onToggle={toggleWatch}
-          large
-        />
+        <div className="head-actions">
+          {/* Opens Compare with this company in the first column (the address carries the choice) */}
+          <Link to={`/compare?c=${company.ticker}`} className="action-link">
+            Compare
+          </Link>
+          <WatchButton
+            ticker={company.ticker}
+            watched={watchlist.includes(company.ticker)}
+            onToggle={toggleWatch}
+            large
+          />
+        </div>
       </div>
 
       <CompanyTiles financialYears={financialYears} prices={prices} />

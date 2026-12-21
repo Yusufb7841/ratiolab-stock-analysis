@@ -1,19 +1,26 @@
-import { useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import MetricExplanation from '../components/MetricExplanation.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import RankingChart from '../components/RankingChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
-import { DEFAULT_FISCAL_YEAR, getMetric, type MetricKey } from '../metrics.ts'
-import { rankCompanies } from '../rankings.ts'
+import { getMetric, type MetricKey } from '../metrics.ts'
+import { DEFAULT_RANKING_METRIC, rankCompanies } from '../rankings.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { readMetric, readYear, withParam, yearParam } from '../viewParams.ts'
 
 function RankingsPage() {
   const { companies, companiesError } = useOutletContext<AppContext>()
-  const [metricKey, setMetricKey] = useState<MetricKey>('netMargin')
-  const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
-  const [highFirst, setHighFirst] = useState(true)
+  // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
+  const [params, setParams] = useSearchParams()
+  const update = (name: string, value: string | null) =>
+    setParams((current) => withParam(current, name, value), { replace: true })
+  const metricKey = readMetric(params, 'metric', DEFAULT_RANKING_METRIC)
+  const fiscalYear = readYear(params)
+  const highFirst = params.get('order') !== 'low'
+  const setMetricKey = (key: MetricKey) => update('metric', key === DEFAULT_RANKING_METRIC ? null : key)
+  const setFiscalYear = (year: number) => update('year', yearParam(year))
+  const setHighFirst = (high: boolean) => update('order', high ? null : 'low')
   const navigate = useNavigate()
 
   if (companiesError) {

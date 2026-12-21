@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router'
+import { Link, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
 import SearchBox from '../components/SearchBox.tsx'
 import SectorSelect from '../components/SectorSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_SORT, filterCompanies, nextSort, sectorsOf, sortCompanies, type Sort } from '../companyList.ts'
-import { DEFAULT_FISCAL_YEAR } from '../metrics.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { readYear, withParam, yearParam } from '../viewParams.ts'
 
 interface CompaniesPageProps {
   /** true: the Watchlist page, the same table limited to the starred companies (only the year can be chosen) */
@@ -17,9 +17,16 @@ interface CompaniesPageProps {
 /** The Companies page, and with onlyWatched the Watchlist page. */
 function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
   const { companies, companiesError, watchlist, toggleWatch } = useOutletContext<AppContext>()
-  const [fiscalYear, setFiscalYear] = useState(DEFAULT_FISCAL_YEAR)
-  const [search, setSearch] = useState('')
-  const [sector, setSector] = useState('')
+  // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
+  const [params, setParams] = useSearchParams()
+  const update = (name: string, value: string | null) =>
+    setParams((current) => withParam(current, name, value), { replace: true })
+  const fiscalYear = readYear(params)
+  const search = params.get('q') ?? ''
+  const sector = params.get('sector') ?? ''
+  const setFiscalYear = (year: number) => update('year', yearParam(year))
+  const setSearch = (text: string) => update('q', text)
+  const setSector = (name: string) => update('sector', name)
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT)
 
   if (companiesError) {
@@ -47,6 +54,14 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
         {!onlyWatched && <SectorSelect sectors={sectorsOf(companies)} value={sector} onChange={setSector} />}
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />
       </div>
+      {onlyWatched && visibleCompanies.length >= 2 && (
+        <p className="list-actions">
+          {/* Up to three starred companies, in the order of the table */}
+          <Link to={`/compare?${visibleCompanies.slice(0, 3).map((c) => `c=${c.ticker}`).join('&')}`} className="action-link">
+            Compare {visibleCompanies.length > 3 ? 'the first three' : 'these'}
+          </Link>
+        </p>
+      )}
       {visibleCompanies.length === 0 && onlyWatched && (
         <p className="empty">
           Your watchlist is empty. Click ☆ next to a company on the <Link to="/companies">Companies</Link> page or on
