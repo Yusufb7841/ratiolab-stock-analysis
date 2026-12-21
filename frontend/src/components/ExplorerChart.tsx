@@ -6,7 +6,6 @@ import { sectorColor } from '../sectors.ts'
 import { explorerTooltipHtml } from '../tooltip.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
-import ChartOrTable from './ChartOrTable.tsx'
 
 interface ExplorerChartProps {
   points: ExplorerPoint[]
@@ -97,27 +96,11 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
   // The reference lines come after the sector series, so the click and tooltip positions of the dots stay the same
   chartOption.series = [...(chartOption.series as object[]), ...referenceLines] as EChartsOption['series']
 
-  // The table: one row per dot, sorted by name
-  const tableRows = [...points]
-    .sort((a, b) => a.company.name.localeCompare(b.company.name))
-    .map((point) => ({
-      key: point.company.ticker,
-      cells: [point.company.name, point.company.sector, formatMetric(xMetric.kind, point.x), formatMetric(yMetric.kind, point.y)],
-    }))
-
   return (
-    <ChartOrTable
-      chart={
-        <Chart
-          key={theme}
-          option={chartOption}
-          height={420}
-          onClick={(dataIndex, seriesIndex) => onSelect(pointsBySector[seriesIndex][dataIndex].company.ticker)}
-        />
-      }
-      caption={`${yMetric.label} and ${xMetric.label} by company`}
-      columns={[{ label: 'Company' }, { label: 'Sector' }, { label: xMetric.label, numeric: true }, { label: yMetric.label, numeric: true }]}
-      rows={tableRows}
+    <Chart key={theme}
+      option={chartOption}
+      height={420}
+      onClick={(dataIndex, seriesIndex) => onSelect(pointsBySector[seriesIndex][dataIndex].company.ticker)}
     />
   )
 }

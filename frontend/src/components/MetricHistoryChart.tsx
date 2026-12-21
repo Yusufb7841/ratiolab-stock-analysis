@@ -7,7 +7,6 @@ import { historyTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary } from '../types.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
-import ChartOrTable from './ChartOrTable.tsx'
 import MetricName from './MetricName.tsx'
 import MetricSelect from './MetricSelect.tsx'
 
@@ -86,15 +85,7 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
         </div>
         <MetricSelect value={metricKey} onChange={setMetricKey} />
       </div>
-      <ChartOrTable
-        chart={<Chart key={theme} option={chartOption} height={300} />}
-        caption={`${metric.label} per fiscal year`}
-        columns={[{ label: 'Fiscal year' }, ...lines.map((line) => ({ label: line.company.name, numeric: true }))]}
-        rows={years.map((year, index) => ({
-          key: String(year),
-          cells: [`FY${year}`, ...lines.map((line) => formatMetric(metric.kind, line.values[index]))],
-        }))}
-      />
+      <Chart key={theme} option={chartOption} height={300} />
       <p className="footnote">
         Fiscal years as reported by each company, so they end in different months (Apple in September, Walmart in
         January). A gap means the value is not available in the dataset.

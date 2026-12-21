@@ -5,7 +5,6 @@ import { statementSeries, type Statement } from '../statements.ts'
 import type { FinancialYear } from '../types.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
-import ChartOrTable from './ChartOrTable.tsx'
 
 interface FinancialChartProps {
   statement: Statement
@@ -60,15 +59,7 @@ function FinancialChart({ statement, financialYears }: FinancialChartProps) {
     <section className="panel">
       <h3 className="panel-title">{statement.title}</h3>
       <p className="panel-subtitle muted">{statement.subtitle}</p>
-      <ChartOrTable
-        chart={<Chart key={theme} option={chartOption} height={240} />}
-        caption={`${statement.title}, ${statement.subtitle}`}
-        columns={[{ label: 'Fiscal year' }, ...series.map((bars) => ({ label: bars.label, numeric: true }))]}
-        rows={financialYears.map((year, index) => ({
-          key: String(year.fiscalYear),
-          cells: [`FY${year.fiscalYear}`, ...series.map((bars) => formatMoney(bars.values[index]))],
-        }))}
-      />
+      <Chart key={theme} option={chartOption} height={240} />
     </section>
   )
 }

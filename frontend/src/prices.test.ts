@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeSinceStart, DEFAULT_PRICE_RANGE, PRICE_RANGES, priceChange, pricesForTable, pricesInRange } from './prices.ts'
+import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, PRICE_RANGES } from './prices.ts'
 import type { PricePoint } from './types.ts'
 
 // Real Apple split-adjusted closes on the range start dates, plus the trading day before each start date
@@ -92,20 +92,3 @@ describe('change since the start', () => {
     expect(changeSinceStart([])).toEqual([])
   })
 })
-
-describe('price table rows', () => {
-  it('keeps every day for a short range', () => {
-    const days = [{ date: '2016-12-28' }, { date: '2016-12-29' }, { date: '2016-12-30' }]
-    expect(pricesForTable(days)).toEqual(days)
-  })
-
-  it('keeps the first day and the last trading day of each month for a long range', () => {
-    // 40 trading days from 1 Nov 2016 (weekends skipped)
-    const days: { date: string }[] = []
-    for (let d = new Date(Date.UTC(2016, 10, 1)); days.length < 40; d.setUTCDate(d.getUTCDate() + 1)) {
-      if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) days.push({ date: d.toISOString().slice(0, 10) })
-    }
-    expect(pricesForTable(days).map((day) => day.date)).toEqual(['2016-11-01', '2016-11-30', days[days.length - 1].date])
-  })
-})
-

@@ -77,20 +77,3 @@ export function changeSinceStart(prices: PricePoint[]): ChangePoint[] {
   const first = prices[0].close
   return prices.map((point) => ({ date: point.date, change: point.close / first - 1, close: point.close }))
 }
-
-/**
- * The rows of a price table: every day for a short range (up to 31 trading days, e.g. 1M), otherwise the first day
- * (the start of "change since start") and the last trading day of each month, so a year is about 13 rows instead of
- * about 250. Works for any list sorted by date.
- */
-export function pricesForTable<T extends { date: string }>(points: T[]): T[] {
-  if (points.length <= 31) {
-    return points
-  }
-  // keep the first point, and a point when the next one is in another month (or it is the last one)
-  return points.filter(
-    (point, index) =>
-      index === 0 || index === points.length - 1 || points[index + 1].date.slice(0, 7) !== point.date.slice(0, 7),
-  )
-}
-
