@@ -1,6 +1,8 @@
 // Light and dark theme. The colours themselves are CSS variables in index.css (:root and :root[data-theme='dark']);
 // switching the theme only changes the data-theme attribute on <html>. Plain functions, so they can be tested.
 
+import { prefersReducedMotion } from './motion.ts'
+
 export type Theme = 'light' | 'dark'
 
 /** The key under which the choice is saved in the browser */
@@ -39,7 +41,7 @@ export function applyTheme(theme: Theme): void {
  * Browsers without view transitions, and "reduce motion" in the system settings, switch at once.
  */
 export function revealTheme(change: () => void, origin: HTMLElement): void {
-  if (typeof document.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
     change()
     return
   }

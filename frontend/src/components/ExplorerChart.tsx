@@ -100,6 +100,8 @@ function ExplorerChart({ points, sectors, xMetric, yMetric, onSelect }: Explorer
     <Chart key={theme}
       option={chartOption}
       height={420}
+      // another year or metric: each dot travels to its new place (the dots are named by ticker)
+      animateChanges
       onClick={(dataIndex, seriesIndex) => onSelect(pointsBySector[seriesIndex][dataIndex].company.ticker)}
     />
   )

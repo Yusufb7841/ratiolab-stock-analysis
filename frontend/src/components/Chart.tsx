@@ -1,6 +1,7 @@
 import * as echarts from 'echarts'
 import { useEffect, useRef } from 'react'
 import { cssColor } from '../colors.ts'
+import { prefersReducedMotion } from '../motion.ts'
 
 interface ChartProps {
   option: echarts.EChartsOption
@@ -10,13 +11,18 @@ interface ChartProps {
    * (in the treemap the ticker, because its boxes are nested and have no simple position)
    */
   onClick?: (dataIndex: number, seriesIndex: number, name: string) => void
+  /**
+   * Let a change (another year or metric) move the marks to their new place instead of redrawing at once.
+   * Only for charts whose marks keep their identity: dots and bars named by company. The first drawing stays instant.
+   */
+  animateChanges?: boolean
 }
 
 /**
  * Shows one ECharts chart. ECharts is not a React library: React only provides the <div>, and ECharts draws into it.
  * useRef keeps the <div> and the chart object between renders without causing new renders.
  */
-function Chart({ option, height, onClick }: ChartProps) {
+function Chart({ option, height, onClick, animateChanges = false }: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<echarts.ECharts | null>(null)
 
@@ -37,8 +43,10 @@ function Chart({ option, height, onClick }: ChartProps) {
   }, [])
 
   // Draw again whenever the option changes, e.g. after a click on another time range.
-  // No animation: ECharts would otherwise morph the old chart into the new one, and the in-between
+  // No animation by default: ECharts would otherwise morph the old chart into the new one, and the in-between
   // shapes show values that never existed (seen as stray lines in the price chart).
+  // With animateChanges, ECharts finds each dot or bar again by its name and moves it to its new place
+  // (0 ms for the first drawing, 600 ms for every change); never with "reduce motion".
   // Every chart also uses the font of the page (ECharts would otherwise use a plain "sans-serif"), and its tooltip
   // takes the card colours of the current theme (ECharts' own default is a white box).
   useEffect(() => {
@@ -49,11 +57,15 @@ function Chart({ option, height, onClick }: ChartProps) {
       textStyle: { color: cssColor('--text') },
     }
     const tooltip = option.tooltip && !Array.isArray(option.tooltip) ? { ...tooltipColors, ...option.tooltip } : option.tooltip
+    const motion =
+      animateChanges && !prefersReducedMotion()
+        ? { animation: true, animationDuration: 0, animationDurationUpdate: 600, animationEasingUpdate: 'cubicOut' as const }
+        : { animation: false }
     chartRef.current?.setOption(
-      { animation: false, aria: { enabled: true }, textStyle: { fontFamily }, ...option, tooltip },
+      { ...motion, aria: { enabled: true }, textStyle: { fontFamily }, ...option, tooltip },
       { notMerge: true },
     )
-  }, [option])
+  }, [option, animateChanges])
 
   // Clicks on a data point reach the page through onClick (connected again when the function changes).
   useEffect(() => {
