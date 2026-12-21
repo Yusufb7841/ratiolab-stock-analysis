@@ -152,6 +152,14 @@ h2 {
   margin-top: auto;
 }
 
+/* "Data as of 30 Dec 2016" above About Data */
+.data-note {
+  margin: 0 12px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
 /* The theme button looks like the links above it */
 .theme-toggle {
   width: 100%;
@@ -232,6 +240,10 @@ h2 {
     display: flex;
     gap: 4px;
     margin-top: 0;
+  }
+
+  .data-note {
+    display: none;
   }
 
   .theme-toggle {
@@ -1418,5 +1430,65 @@ section > .stat-tiles + .panel {
   display: flex;
   justify-content: flex-end;
   margin: -4px 0 12px;
+}
+
+/* Loading skeleton of the company page: grey shapes with a soft light running across them */
+.skeleton-page > * + * {
+  margin-top: 16px;
+}
+
+.skeleton-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  /* a grey mixed from the text colour, so the shapes show on white cards, on the grey page and in dark mode */
+  background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--muted) 12%, var(--surface)) 0%,
+      color-mix(in oklab, var(--muted) 5%, var(--surface)) 50%,
+      color-mix(in oklab, var(--muted) 12%, var(--surface)) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.skeleton-line {
+  height: 12px;
+  margin: 6px 0;
+}
+
+.skeleton-block {
+  margin-top: 12px;
+}
+
+.skeleton-rows .skeleton-line + .skeleton-line {
+  margin-top: 14px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 

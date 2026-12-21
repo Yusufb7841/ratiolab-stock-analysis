@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
+import { formatDate } from '../format.ts'
+import { LAST_TRADING_DAY } from '../prices.ts'
 import type { Theme } from '../theme.ts'
 
 /**
@@ -145,6 +147,8 @@ function Sidebar({ watchCount, theme, onToggleTheme }: SidebarProps) {
       </nav>
       {/* At the bottom, apart from the pages: information about the data, and the theme */}
       <div className="sidebar-foot">
+        {/* So nobody takes the 2016 prices for today's prices */}
+        <p className="data-note">Data as of {formatDate(LAST_TRADING_DAY)}</p>
         <NavLink to="/about" className="nav-link">
           {ICONS.about}
           About Data

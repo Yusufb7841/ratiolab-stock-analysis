@@ -3,6 +3,7 @@ import { Link, useOutletContext, useParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
+import CompanySkeleton from '../components/CompanySkeleton.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
@@ -13,7 +14,7 @@ import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics
 import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
-import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { ErrorState } from '../components/PageState.tsx'
 
 // The route component. It reads the ticker from the URL, e.g. "AAPL" in /companies/AAPL.
 // key={ticker} makes React treat every ticker as a new component with fresh state, so nothing from the
@@ -65,7 +66,7 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
   }, [ticker])
 
   if (loading) {
-    return <LoadingState text="Loading the company…" />
+    return <CompanySkeleton />
   }
   if (notFound) {
     return (

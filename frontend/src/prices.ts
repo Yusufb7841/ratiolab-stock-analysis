@@ -20,6 +20,9 @@ export function yearPrices(company: CompanySummary, year: number): number[] | nu
   return [yearBefore[yearBefore.length - 1], ...thisYear]
 }
 
+/** The last trading day in the dataset: all prices and price changes end here */
+export const LAST_TRADING_DAY = '2016-12-30'
+
 export type PriceRange = '1M' | '6M' | '1Y' | '5Y' | 'Max'
 
 /** The buttons above the chart, in this order. */
