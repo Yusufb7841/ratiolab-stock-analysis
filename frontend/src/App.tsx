@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { fetchCompanies } from './api.ts'
 import Sidebar from './components/Sidebar.tsx'
 import type { AppContext } from './appContext.ts'
@@ -10,6 +10,7 @@ import { loadWatchlist, saveWatchlist, toggleTicker } from './watchlist.ts'
 // The layout around every page: the sidebar on the left, the open page on the right.
 // The company list, the watchlist and the theme live here, because the sidebar and several pages need the same values.
 function App() {
+  const location = useLocation()
   // The company list: loaded once when the app starts, then shared by every page through the context below
   const [companies, setCompanies] = useState<CompanySummary[] | null>(null)
   const [companiesError, setCompaniesError] = useState<string | null>(null)
@@ -50,7 +51,11 @@ function App() {
     <div className="app">
       <Sidebar watchCount={watchlist.length} theme={theme} onToggleTheme={toggleTheme} />
       <main className="app-main">
-        <Outlet context={context} />
+        {/* key: a new wrapper for every page (path), so its short fade-in starts again; choices in the address
+            (?year=…) keep the same key, so changing a year does not fade the page */}
+        <div key={location.pathname} className="page-enter">
+          <Outlet context={context} />
+        </div>
       </main>
     </div>
   )

@@ -1492,3 +1492,76 @@ section > .stat-tiles + .panel {
   }
 }
 
+/* Welcome card on the Dashboard (first visit only) */
+.welcome-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+  border-radius: 12px;
+  box-shadow: var(--shadow), inset 4px 0 0 var(--accent);
+}
+
+.welcome-intro {
+  margin: 4px 0 10px;
+  color: var(--muted);
+}
+
+.welcome-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Smoother interaction: every page fades in briefly (short, because pages change often) … */
+.page-enter {
+  animation: page-in 180ms var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* … and buttons answer a press with a slight shrink */
+.segmented button,
+.action-link,
+.theme-toggle,
+.info-close {
+  transition: transform 120ms var(--ease-out), background-color 120ms ease, color 120ms ease;
+}
+
+.segmented button:active,
+.action-link:active,
+.theme-toggle:active,
+.info-close:active {
+  transform: scale(0.97);
+}
+
+.nav-link {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+/* "Reduce motion" in the system settings: no fade, no shrink */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+
+  .segmented button:active,
+  .action-link:active,
+  .theme-toggle:active,
+  .info-close:active,
+  .watch-button:active,
+  .state-button:active {
+    transform: none;
+  }
+}
+
