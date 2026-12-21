@@ -30,7 +30,7 @@ To import the data again, delete the database with `docker compose down -v` and 
 ## Tests
 
 - Backend: `cd backend && ./gradlew test`. Docker must be running; the tests start their own PostgreSQL container.
-- Frontend: `cd frontend && npm test` (Vitest).
+- Frontend: `cd frontend && npm test` (Vitest): the calculation and logic functions, plus flow tests that run the whole app in a simulated browser (jsdom and Testing Library) with fixed test data: navigation, watchlist, the view in the address, search, the company page with its calculation card, the intro and the error card.
 
 ## Project structure
 
