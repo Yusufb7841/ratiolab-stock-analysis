@@ -41,21 +41,26 @@ function ComparePage() {
 
   return (
     <section>
-      <h1>
-        Compare
-        <InfoTip
-          title="What is highlighted"
-          notes={[
-            'Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one).',
-            "Amounts mostly show a company's size and a P/E can be read both ways, so they are not highlighted.",
-            'Market cap is estimated. N/A: not available in the dataset.',
-          ]}
-        />
-      </h1>
-      <p className="page-intro">Put up to three companies side by side. Pick them in the coloured column headers.</p>
-      <div className="controls">
-        <YearSelect value={fiscalYear} onChange={setFiscalYear} />
-      </div>
+      {/* Title and intro on the left, the controls on the right (below them on narrow screens) */}
+      <header className="page-head">
+        <div className="page-title">
+          <h1>
+            Compare
+            <InfoTip
+              title="What is highlighted"
+              notes={[
+                'Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one).',
+                "Amounts mostly show a company's size and a P/E can be read both ways, so they are not highlighted.",
+                'Market cap is estimated. N/A: not available in the dataset.',
+              ]}
+            />
+          </h1>
+          <p className="page-intro">Put up to three companies side by side. Pick them in the coloured column headers.</p>
+        </div>
+        <div className="controls">
+          <YearSelect value={fiscalYear} onChange={setFiscalYear} />
+        </div>
+      </header>
       {/* The companies are picked in the column headers of the matrix, so each picker sits above its values */}
       <CompareMatrix companies={companies} picks={picks} onPick={changePick} fiscalYear={fiscalYear} />
 

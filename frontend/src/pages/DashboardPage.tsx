@@ -35,13 +35,18 @@ function DashboardPage() {
 
   return (
     <section>
-      <h1>Dashboard</h1>
-      <p className="page-intro">
-        {companies.length} S&amp;P 500 companies from {sectorsOf(companies).length} sectors at a glance.
-      </p>
-      <div className="controls">
-        <YearSelect value={year} onChange={setYear} />
-      </div>
+      {/* Title and intro on the left, the controls on the right (below them on narrow screens) */}
+      <header className="page-head">
+        <div className="page-title">
+          <h1>Dashboard</h1>
+          <p className="page-intro">
+            {companies.length} S&amp;P 500 companies from {sectorsOf(companies).length} sectors at a glance.
+          </p>
+        </div>
+        <div className="controls">
+          <YearSelect value={year} onChange={setYear} />
+        </div>
+      </header>
 
       <div className="stat-tiles">
         <div className="stat-tile">

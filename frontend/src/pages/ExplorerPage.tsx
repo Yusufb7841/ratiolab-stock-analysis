@@ -35,13 +35,18 @@ function ExplorerPage() {
 
   return (
     <section>
-      <h1>Chart Explorer</h1>
-      <p className="page-intro">Choose two metrics and see where every company stands.</p>
-      <div className="controls">
-        <MetricSelect label="X axis" value={xKey} onChange={setXKey} />
-        <MetricSelect label="Y axis" value={yKey} onChange={setYKey} />
-        <YearSelect value={fiscalYear} onChange={setFiscalYear} />
-      </div>
+      {/* Title and intro on the left, the controls on the right (below them on narrow screens) */}
+      <header className="page-head">
+        <div className="page-title">
+          <h1>Chart Explorer</h1>
+          <p className="page-intro">Choose two metrics and see where every company stands.</p>
+        </div>
+        <div className="controls">
+          <MetricSelect label="X axis" value={xKey} onChange={setXKey} />
+          <MetricSelect label="Y axis" value={yKey} onChange={setYKey} />
+          <YearSelect value={fiscalYear} onChange={setFiscalYear} />
+        </div>
+      </header>
       <div className="panel">
         <h2 className="panel-title">
           {getMetric(yKey).label} vs {getMetric(xKey).label.toLowerCase()}, FY{fiscalYear}

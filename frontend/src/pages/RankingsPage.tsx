@@ -37,24 +37,29 @@ function RankingsPage() {
 
   return (
     <section>
-      <h1>Rankings</h1>
-      <p className="page-intro">All companies ordered by one metric.</p>
-      <div className="controls">
-        <MetricSelect value={metricKey} onChange={setMetricKey} />
-        <YearSelect value={fiscalYear} onChange={setFiscalYear} />
-        <div className="control-group">
-          <span>Order</span>
-          <div className="segmented" role="group" aria-label="Order">
-            <SegmentThumb index={highFirst ? 0 : 1} count={2} />
-            <button type="button" aria-pressed={highFirst} onClick={() => setHighFirst(true)}>
-              High → low
-            </button>
-            <button type="button" aria-pressed={!highFirst} onClick={() => setHighFirst(false)}>
-              Low → high
-            </button>
+      {/* Title and intro on the left, the controls on the right (below them on narrow screens) */}
+      <header className="page-head">
+        <div className="page-title">
+          <h1>Rankings</h1>
+          <p className="page-intro">All companies ordered by one metric.</p>
+        </div>
+        <div className="controls">
+          <MetricSelect value={metricKey} onChange={setMetricKey} />
+          <YearSelect value={fiscalYear} onChange={setFiscalYear} />
+          <div className="control-group">
+            <span>Order</span>
+            <div className="segmented" role="group" aria-label="Order">
+              <SegmentThumb index={highFirst ? 0 : 1} count={2} />
+              <button type="button" aria-pressed={highFirst} onClick={() => setHighFirst(true)}>
+                High → low
+              </button>
+              <button type="button" aria-pressed={!highFirst} onClick={() => setHighFirst(false)}>
+                Low → high
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="rank-grid">
         <div className="panel">

@@ -228,6 +228,7 @@ h2 {
 }
 
 .nav-sub {
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 400;
   color: var(--muted);
@@ -356,6 +357,30 @@ h2 {
   align-items: flex-end;
   gap: 12px 16px;
   margin-bottom: 16px;
+}
+
+/* The page title on the left and its controls on the right, aligned at the bottom; when both do not fit in one row,
+   the controls move below the title. A row with a search box always gets a full row of its own. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  flex: 1 1 280px;
+}
+
+.page-title .page-intro,
+.page-head .controls {
+  margin-bottom: 0;
+}
+
+.page-head .controls:has(.grow) {
+  flex-basis: 100%;
 }
 
 .control {
@@ -991,7 +1016,8 @@ h2 {
 /* Cards one below the other in a page section (e.g. the two charts on Compare) keep a gap between them */
 section > .panel + .panel,
 section > .footnote + .panel,
-section > .stat-tiles + .panel {
+section > .stat-tiles + .panel,
+section > .metric-cards + .panel {
   margin-top: 24px;
 }
 

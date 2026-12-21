@@ -56,20 +56,25 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
 
   return (
     <section>
-      <h1>
-        {onlyWatched ? 'Watchlist' : 'All companies'}
-        <InfoTip title="About these numbers" notes={['Market cap is estimated.', 'N/A: not available in the dataset.']} />
-      </h1>
-      <p className="page-intro">
-        {onlyWatched
-          ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'
-          : 'All companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
-      </p>
-      <div className="controls">
-        {!onlyWatched && <SearchBox value={search} onChange={setSearch} />}
-        {!onlyWatched && <SectorSelect sectors={sectorsOf(companies)} value={sector} onChange={setSector} />}
-        <YearSelect value={fiscalYear} onChange={setFiscalYear} />
-      </div>
+      {/* Title and intro on the left, the controls on the right (below them on narrow screens) */}
+      <header className="page-head">
+        <div className="page-title">
+          <h1>
+            {onlyWatched ? 'Watchlist' : 'All companies'}
+            <InfoTip title="About these numbers" notes={['Market cap is estimated.', 'N/A: not available in the dataset.']} />
+          </h1>
+          <p className="page-intro">
+            {onlyWatched
+              ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'
+              : 'All companies with key metrics for the selected fiscal year. Click ☆ to add a company to your watchlist.'}
+          </p>
+        </div>
+        <div className="controls">
+          {!onlyWatched && <SearchBox value={search} onChange={setSearch} />}
+          {!onlyWatched && <SectorSelect sectors={sectorsOf(companies)} value={sector} onChange={setSector} />}
+          <YearSelect value={fiscalYear} onChange={setFiscalYear} />
+        </div>
+      </header>
       {onlyWatched && visibleCompanies.length >= 2 && (
         <p className="list-actions">
           {/* Up to three starred companies, in the order of the table */}
