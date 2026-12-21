@@ -3,6 +3,7 @@ import type { AppContext } from '../appContext.ts'
 import MetricExplanation from '../components/MetricExplanation.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import RankingChart from '../components/RankingChart.tsx'
+import SegmentThumb from '../components/SegmentThumb.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { getMetric, type MetricKey } from '../metrics.ts'
 import { DEFAULT_RANKING_METRIC, rankCompanies } from '../rankings.ts'
@@ -43,6 +44,7 @@ function RankingsPage() {
         <div className="control-group">
           <span>Order</span>
           <div className="segmented" role="group" aria-label="Order">
+            <SegmentThumb index={highFirst ? 0 : 1} count={2} />
             <button type="button" aria-pressed={highFirst} onClick={() => setHighFirst(true)}>
               High → low
             </button>

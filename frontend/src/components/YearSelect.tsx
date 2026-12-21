@@ -1,4 +1,5 @@
 import { FISCAL_YEARS } from '../metrics.ts'
+import SegmentThumb from './SegmentThumb.tsx'
 
 interface YearSelectProps {
   value: number
@@ -15,6 +16,7 @@ function YearSelect({ value, onChange }: YearSelectProps) {
     <div className="control-group">
       <span id="fiscal-year-label">Fiscal year</span>
       <div className="segmented" role="group" aria-labelledby="fiscal-year-label">
+        <SegmentThumb index={FISCAL_YEARS.indexOf(value)} count={FISCAL_YEARS.length} />
         {FISCAL_YEARS.map((year) => (
           <button key={year} type="button" aria-pressed={year === value} onClick={() => onChange(year)}>
             {year}
