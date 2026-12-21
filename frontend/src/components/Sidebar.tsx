@@ -117,7 +117,8 @@ interface SidebarProps {
   /** How often the watchlist changed during this visit; each change makes the number bump once */
   watchChanges: number
   theme: Theme
-  onToggleTheme: () => void
+  /** Switches the theme; gets the button, because the new theme spreads from there */
+  onToggleTheme: (button: HTMLElement) => void
   /** Opens the intro slides again */
   onShowIntro: () => void
 }
@@ -167,7 +168,11 @@ function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }
           {ICONS.about}
           About Data
         </NavLink>
-        <button type="button" className="nav-link theme-toggle" onClick={onToggleTheme}>
+        <button
+          type="button"
+          className="nav-link theme-toggle"
+          onClick={(event) => onToggleTheme(event.currentTarget)}
+        >
           {ICONS.theme}
           {theme === 'dark' ? 'Light mode' : 'Dark mode'}
         </button>

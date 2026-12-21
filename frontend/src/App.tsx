@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Outlet, useLocation } from 'react-router'
 import { fetchCompanies } from './api.ts'
 import IntroSlides from './components/IntroSlides.tsx'
 import Sidebar from './components/Sidebar.tsx'
 import type { AppContext } from './appContext.ts'
 import { introSeen, markIntroSeen } from './intro.ts'
-import { applyTheme, currentTheme, type Theme } from './theme.ts'
+import { applyTheme, currentTheme, revealTheme, type Theme } from './theme.ts'
 import type { CompanySummary } from './types.ts'
 import { loadWatchlist, saveWatchlist, toggleTicker } from './watchlist.ts'
 
@@ -44,11 +45,16 @@ function App() {
   // The theme the script in index.html already set before the page was drawn
   const [theme, setTheme] = useState<Theme>(currentTheme)
 
-  function toggleTheme() {
+  function toggleTheme(button: HTMLElement) {
     const next = theme === 'dark' ? 'light' : 'dark'
-    // First change the page colours, then let React draw again, so the charts read the new colours.
-    applyTheme(next)
-    setTheme(next)
+    revealTheme(() => {
+      // First change the page colours, then let React draw again, so the charts read the new colours.
+      // flushSync: React draws at once (charts included), inside the transition, instead of a moment later.
+      flushSync(() => {
+        applyTheme(next)
+        setTheme(next)
+      })
+    }, button)
   }
 
   // The intro slides: open by themselves on the first visit, later from the "?" in the sidebar

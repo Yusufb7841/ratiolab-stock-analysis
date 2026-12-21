@@ -2105,3 +2105,11 @@ section > .stat-tiles + .panel {
   }
 }
 
+/* Theme switch: the browser's own cross-fade is turned off, because the new theme is revealed by a growing circle
+   from the theme button instead (revealTheme in theme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
