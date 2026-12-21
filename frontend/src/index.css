@@ -2269,6 +2269,23 @@ section > .stat-tiles + .panel {
   animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Watchlist: the removed row fades out to the left, the rows below glide up */
+::view-transition-old(.row-exit) {
+  animation: row-out 200ms ease-out both;
+}
+
+::view-transition-group(.row-move) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes row-out {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
 /* "Reduce motion": the new state at once, also for the view transitions */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { addTransitionType, startTransition, useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
@@ -8,6 +8,7 @@ import SectorSelect from '../components/SectorSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { DEFAULT_SORT, filterCompanies, nextSort, sectorsOf, sortCompanies, type Sort } from '../companyList.ts'
 import { ErrorState, LoadingState } from '../components/PageState.tsx'
+import { REMOVE_ROW } from '../transitions.ts'
 import { readYear, withParam, yearParam } from '../viewParams.ts'
 
 interface CompaniesPageProps {
@@ -18,6 +19,13 @@ interface CompaniesPageProps {
 /** The Companies page, and with onlyWatched the Watchlist page. */
 function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
   const { companies, companiesError, watchlist, toggleWatch } = useOutletContext<AppContext>()
+  // On the Watchlist a removed star is a transition of type "remove-row": the table lets the row fade out and the
+  // rows below move up, instead of the row vanishing at once
+  const removeSmoothly = (ticker: string) =>
+    startTransition(() => {
+      addTransitionType(REMOVE_ROW)
+      toggleWatch(ticker)
+    })
   // The view lives in the address (?…), so reload, back button and links keep it; replace: no new history entry per click
   const [params, setParams] = useSearchParams()
   const update = (name: string, value: string | null) =>
@@ -99,7 +107,8 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
           sort={sort}
           onSort={(key) => setSort(nextSort(sort, key))}
           watchlist={watchlist}
-          onToggleWatch={toggleWatch}
+          onToggleWatch={onlyWatched ? removeSmoothly : toggleWatch}
+          animateRemoval={onlyWatched}
         />
       )}
       {/* only below the table: it explains its columns */}
