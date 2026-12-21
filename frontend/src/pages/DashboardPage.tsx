@@ -3,6 +3,7 @@ import type { AppContext } from '../appContext.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import MarketMap from '../components/MarketMap.tsx'
 import TopList from '../components/TopList.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { sectorsOf } from '../companyList.ts'
 import { bestPriceChanges, dashboardStats, largestCompanies, marketMap } from '../dashboard.ts'
@@ -68,9 +69,18 @@ function DashboardPage() {
 
       <div className="dashboard-grid">
         <div className="panel">
-          <h2 className="panel-title">Market map</h2>
+          <h2 className="panel-title">
+            Market map
+            <InfoTip
+              title="Reading the map"
+              notes={[
+                `Box size: estimated market cap, FY${year}.`,
+                `Colour: price change in ${year}, last closing price of ${year} compared with the last one of ${year - 1} (split-adjusted, dividends not included). Stronger colour from 10% up or down.`,
+              ]}
+            />
+          </h2>
           <p className="panel-subtitle muted">
-            Box size: estimated market cap FY{year} · colour: price change in {year}, stronger colour from 10% up or down
+            Box size: market cap · colour: price change in {year} · click a box to open the company
           </p>
           <MarketMap sectors={map.sectors} year={year} onSelect={(ticker) => navigate(`/companies/${ticker}`)} />
           {map.missing.length > 0 && (
@@ -78,10 +88,6 @@ function DashboardPage() {
               No market cap for FY{year}: {map.missing.map((company) => company.name).join(', ')}.
             </p>
           )}
-          <p className="footnote">
-            Price change in {year}: last closing price of {year} compared with the last one of {year - 1}{' '}
-            (split-adjusted, dividends not included). Click a box to open the company.
-          </p>
         </div>
         <div className="dashboard-side">
           <TopList

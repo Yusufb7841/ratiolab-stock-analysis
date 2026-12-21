@@ -1,6 +1,7 @@
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import ExplorerChart from '../components/ExplorerChart.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { sectorsOf } from '../companyList.ts'
@@ -44,11 +45,12 @@ function ExplorerPage() {
       <div className="panel">
         <h2 className="panel-title">
           {getMetric(yKey).label} vs {getMetric(xKey).label.toLowerCase()}, FY{fiscalYear}
+          <InfoTip
+            title="The dashed lines"
+            notes={['Dashed lines: the median of each axis, so top right is above the median on both.']}
+          />
         </h2>
-        <p className="panel-subtitle muted">
-          One dot per company, coloured by sector. Dashed lines: the median of each axis, so top right is above the median
-          on both.
-        </p>
+        <p className="panel-subtitle muted">One dot per company, coloured by sector · click a dot to open the company</p>
         <ExplorerChart
           points={points}
           sectors={sectorsOf(companies)}
@@ -62,7 +64,6 @@ function ExplorerPage() {
           </p>
         )}
       </div>
-      <p className="footnote">Click a dot to open the company.</p>
     </section>
   )
 }

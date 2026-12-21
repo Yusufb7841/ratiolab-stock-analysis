@@ -7,6 +7,7 @@ import { historyTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary } from '../types.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import InfoTip from './InfoTip.tsx'
 import MetricName from './MetricName.tsx'
 import MetricSelect from './MetricSelect.tsx'
 
@@ -78,7 +79,16 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
     <div className="panel">
       <div className="chart-header">
         <div>
-          <h2 className="panel-title">Metric history</h2>
+          <h2 className="panel-title">
+            Metric history
+            <InfoTip
+              title="About the fiscal years"
+              notes={[
+                'Fiscal years as reported by each company, so they end in different months (Apple in September, Walmart in January).',
+                'A gap means the value is not available in the dataset.',
+              ]}
+            />
+          </h2>
           <p className="panel-subtitle muted">
             <MetricName metricKey={metricKey} /> per fiscal year
           </p>
@@ -86,10 +96,6 @@ function MetricHistoryChart({ companies }: MetricHistoryChartProps) {
         <MetricSelect value={metricKey} onChange={setMetricKey} />
       </div>
       <Chart key={theme} option={chartOption} height={300} />
-      <p className="footnote">
-        Fiscal years as reported by each company, so they end in different months (Apple in September, Walmart in
-        January). A gap means the value is not available in the dataset.
-      </p>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
 import CompanyGlide from '../components/CompanyGlide.tsx'
 import GlideLink from '../components/GlideLink.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
@@ -108,14 +109,19 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
           <CompanyTiles financialYears={financialYears} prices={prices} />
           <PriceChart prices={prices} />
 
-          <h2>Metrics by fiscal year</h2>
+          <h2>
+            Metrics by fiscal year
+            <InfoTip
+              title="Reading the colours"
+              notes={[
+                "Colours compare each value with the company's previous fiscal year: green = changed for the better, red = for the worse (for the same company over time, growth counts as better, and a fall for debt-to-equity).",
+                'Grey: the first year, no change, or the P/E ratio, where neither direction is clearly better.',
+                'Fiscal years as reported by the company, so the period end differs between companies.',
+                'Market cap is estimated. N/A: not available in the dataset.',
+              ]}
+            />
+          </h2>
           <MetricsTable company={company} financialYears={financialYears} />
-          <p className="footnote">
-            Colours compare each value with the company's previous fiscal year: green = changed for the better, red = for the
-            worse (for the same company over time, growth counts as better, and a fall for debt-to-equity). Grey: the first
-            year, no change, or the P/E ratio, where neither direction is clearly better. Fiscal years as reported by the
-            company, so the period end differs between companies. Market cap is estimated. N/A: not available in the dataset.
-          </p>
 
           <h2>Financial statements</h2>
           <div className="chart-grid">

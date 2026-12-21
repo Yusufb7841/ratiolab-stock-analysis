@@ -3,6 +3,7 @@ import type { AppContext } from '../appContext.ts'
 import MetricExplanation from '../components/MetricExplanation.tsx'
 import MetricSelect from '../components/MetricSelect.tsx'
 import RankingChart from '../components/RankingChart.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import SegmentThumb from '../components/SegmentThumb.tsx'
 import YearSelect from '../components/YearSelect.tsx'
 import { getMetric, type MetricKey } from '../metrics.ts'
@@ -59,8 +60,14 @@ function RankingsPage() {
         <div className="panel">
           <h2 className="panel-title">
             {metric.label}, FY{fiscalYear}
+            <InfoTip
+              title="Reading the ranking"
+              notes={['The order shows which value is higher, not which company is better.', 'Market cap is estimated.']}
+            />
           </h2>
-          <p className="panel-subtitle muted">{highFirst ? 'Highest value first' : 'Lowest value first'}</p>
+          <p className="panel-subtitle muted">
+            {highFirst ? 'Highest value first' : 'Lowest value first'} · click a bar to open the company
+          </p>
           <RankingChart metric={metric} ranked={ranking.ranked} onSelect={(ticker) => navigate(`/companies/${ticker}`)} />
           {ranking.missing.length > 0 && (
             <p className="footnote">
@@ -72,10 +79,6 @@ function RankingsPage() {
           <MetricExplanation metric={metric} />
         </aside>
       </div>
-      <p className="footnote">
-        The order shows which value is higher, not which company is better. Click a bar to open the company. Market cap
-        is estimated.
-      </p>
     </section>
   )
 }

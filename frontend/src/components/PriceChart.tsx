@@ -6,6 +6,7 @@ import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type
 import { priceTooltipHtml } from '../tooltip.ts'
 import type { PricePoint } from '../types.ts'
 import ChangeLabel from './ChangeLabel.tsx'
+import InfoTip from './InfoTip.tsx'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
 import RangeButtons from './RangeButtons.tsx'
@@ -73,7 +74,10 @@ function PriceChart({ prices }: PriceChartProps) {
     <div className="panel">
       <div className="chart-header">
         <div>
-          <h2 className="panel-title">Share price</h2>
+          <h2 className="panel-title">
+            Share price
+            <InfoTip title="About the prices" notes={['Split-adjusted closing prices, dividends not included.']} />
+          </h2>
           <p className="panel-subtitle price-change">
             {change !== null && <ChangeLabel change={change} />}{' '}
             <span className="muted">
@@ -84,7 +88,6 @@ function PriceChart({ prices }: PriceChartProps) {
         <RangeButtons value={range} onChange={setRange} />
       </div>
       <Chart key={theme} option={chartOption} height={300} />
-      <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )
 }

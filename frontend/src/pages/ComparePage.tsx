@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompareMatrix from '../components/CompareMatrix.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import MetricHistoryChart from '../components/MetricHistoryChart.tsx'
 import PerformanceChart from '../components/PerformanceChart.tsx'
 import YearSelect from '../components/YearSelect.tsx'
@@ -40,18 +41,23 @@ function ComparePage() {
 
   return (
     <section>
-      <h1>Compare</h1>
+      <h1>
+        Compare
+        <InfoTip
+          title="What is highlighted"
+          notes={[
+            'Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one).',
+            "Amounts mostly show a company's size and a P/E can be read both ways, so they are not highlighted.",
+            'Market cap is estimated. N/A: not available in the dataset.',
+          ]}
+        />
+      </h1>
       <p className="page-intro">Put up to three companies side by side. Pick them in the coloured column headers.</p>
       <div className="controls">
         <YearSelect value={fiscalYear} onChange={setFiscalYear} />
       </div>
       {/* The companies are picked in the column headers of the matrix, so each picker sits above its values */}
       <CompareMatrix companies={companies} picks={picks} onPick={changePick} fiscalYear={fiscalYear} />
-      <p className="footnote">
-        Only performance ratios are judged: the better value is highlighted (for debt-to-equity, the lower one). Amounts
-        mostly show a company's size and a P/E can be read both ways, so they are not highlighted. Market cap is estimated.
-        N/A: not available in the dataset.
-      </p>
 
       {/* A new key when the picks change: the chart starts fresh and loads the prices of the new companies. */}
       <PerformanceChart

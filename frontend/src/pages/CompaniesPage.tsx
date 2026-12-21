@@ -3,6 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
 import EmptyState from '../components/EmptyState.tsx'
+import InfoTip from '../components/InfoTip.tsx'
 import SearchBox from '../components/SearchBox.tsx'
 import SectorSelect from '../components/SectorSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
@@ -55,7 +56,10 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
 
   return (
     <section>
-      <h1>{onlyWatched ? 'Watchlist' : 'All companies'}</h1>
+      <h1>
+        {onlyWatched ? 'Watchlist' : 'All companies'}
+        <InfoTip title="About these numbers" notes={['Market cap is estimated.', 'N/A: not available in the dataset.']} />
+      </h1>
       <p className="page-intro">
         {onlyWatched
           ? 'The companies you starred, with key metrics for the selected fiscal year. The list is saved in this browser.'
@@ -110,10 +114,6 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
           onToggleWatch={onlyWatched ? removeSmoothly : toggleWatch}
           animateRemoval={onlyWatched}
         />
-      )}
-      {/* only below the table: it explains its columns */}
-      {visibleCompanies.length > 0 && (
-        <p className="footnote">Market cap is estimated. N/A: not available in the dataset.</p>
       )}
     </section>
   )
