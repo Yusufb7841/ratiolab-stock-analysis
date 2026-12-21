@@ -208,7 +208,7 @@ h2 {
 /* "Data as of 30 Dec 2016" above About Data */
 .data-note {
   margin: 0 12px 6px;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   color: var(--muted);
 }
@@ -335,7 +335,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -380,7 +380,7 @@ h2 {
 }
 
 .table th {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -442,7 +442,7 @@ h2 {
 /* Company name with the ticker below it */
 .company-cell .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .company-link:hover {
@@ -558,7 +558,7 @@ h2 {
 /* A small hint under a metric name, e.g. "lower is better" */
 .metric-hint {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -662,7 +662,7 @@ h2 {
 
 .lanes thead .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -895,7 +895,7 @@ h2 {
 
 .calc-source {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1000,7 +1000,7 @@ section > .stat-tiles + .panel {
 /* Tooltips of the price charts: a small grey date, then compact rows with the numbers in aligned columns */
 .tooltip-date {
   margin-bottom: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1147,7 +1147,7 @@ section > .stat-tiles + .panel {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1204,7 +1204,7 @@ section > .stat-tiles + .panel {
   height: 24px;
   border-radius: 50%;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1218,7 +1218,7 @@ section > .stat-tiles + .panel {
 
 .top-name .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -2127,7 +2127,7 @@ section > .stat-tiles + .panel {
 
 .intro-caption {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
