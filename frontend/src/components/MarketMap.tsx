@@ -13,9 +13,6 @@ interface MarketMapProps {
   onSelect: (ticker: string) => void
 }
 
-/** Boxes with at least this share of the whole map also show the company name and the market cap. */
-const BIG_BOX_SHARE = 0.1
-
 /** The fill and text colour of a company's box: dark shades get white text, light shades dark text. */
 function boxColors(change: number | null): { fill: string; text: string } {
   if (change === null) {
@@ -28,18 +25,17 @@ function boxColors(change: number | null): { fill: string; text: string } {
 
 /**
  * Treemap of the companies grouped by sector: the box size is the market cap, the colour the price change.
- * Every box also shows its ticker and the change with ▲/▼, so the colour is never the only hint.
+ * Every box shows its ticker, the change with ▲/▼ (so the colour is never the only hint) and its market cap, as far as
+ * the box has room.
  */
 function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
   // The colours are read while drawing, so draw again (as a fresh chart) when the theme changes
   const theme = useTheme()
   // The boxes by ticker, so the label, tooltip and click can find the company of a box by its name.
   const boxesByTicker = new Map<string, MapCompany>()
-  let total = 0
   for (const sector of sectors) {
     for (const box of sector.companies) {
       boxesByTicker.set(box.company.ticker, box)
-      total += box.marketCap
     }
   }
 
@@ -84,26 +80,25 @@ function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
           },
           { itemStyle: { borderWidth: 0, borderRadius: 6 } },
         ],
-        // Big boxes: ticker, company name, change and market cap. Small boxes: ticker and change only.
+        // Every box the same three lines, most important first: ticker, price change, market cap. ECharts limits each
+        // label to its box and cuts the lines that do not fit (a short box keeps ticker and change); the full name
+        // and all values are in the tooltip.
         label: {
           show: true,
           position: 'insideTopLeft',
-          padding: [6, 8],
+          // tight lines: 4 + 17 + 16 + 4 = 41 px, so even the shortest box (Costco, 41 px in FY2013) keeps its change
+          padding: [4, 8],
           overflow: 'truncate',
           formatter: (params) => {
             const box = boxesByTicker.get(params.name)
             if (!box) return ''
             const change = box.change !== null ? formatChange(box.change) : 'N/A'
-            if (box.marketCap / total >= BIG_BOX_SHARE) {
-              return `{big|${params.name}}\n{name|${box.company.name}}\n{change|${change}}\n{name|${formatMoney(box.marketCap)}}`
-            }
-            return `{ticker|${params.name}}\n{change|${change}}`
+            return `{ticker|${params.name}}\n{change|${change}}\n{value|${formatMoney(box.marketCap)}}`
           },
           rich: {
-            big: { fontSize: 22, fontWeight: 700, lineHeight: 28 },
-            ticker: { fontSize: 15, fontWeight: 700, lineHeight: 18 },
-            name: { fontSize: 12, lineHeight: 17 },
-            change: { fontSize: 13, fontWeight: 600, lineHeight: 18 },
+            ticker: { fontSize: 15, fontWeight: 700, lineHeight: 17 },
+            change: { fontSize: 13, fontWeight: 600, lineHeight: 16 },
+            value: { fontSize: 12, lineHeight: 15 },
           },
         },
         data: sectors.map((sector) => ({
