@@ -6,11 +6,10 @@ import ChangeLabel from '../components/ChangeLabel.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
-import PeersCard from '../components/PeersCard.tsx'
 import PriceChart from '../components/PriceChart.tsx'
 import WatchButton from '../components/WatchButton.tsx'
 import { formatPrice } from '../format.ts'
-import { DEFAULT_FISCAL_YEAR, formatMetric, getMetric, latestValue, type MetricKey } from '../metrics.ts'
+import { formatMetric, getMetric, latestValue, type MetricKey } from '../metrics.ts'
 import { priceChange, pricesInRange } from '../prices.ts'
 import { STATEMENTS } from '../statements.ts'
 import type { Company, FinancialYear, PricePoint } from '../types.ts'
@@ -29,7 +28,7 @@ interface CompanyDetailsProps {
 }
 
 function CompanyDetails({ ticker }: CompanyDetailsProps) {
-  const { companies, watchlist, toggleWatch } = useOutletContext<AppContext>()
+  const { watchlist, toggleWatch } = useOutletContext<AppContext>()
   const [company, setCompany] = useState<Company | null>(null)
   const [financialYears, setFinancialYears] = useState<FinancialYear[]>([])
   const [prices, setPrices] = useState<PricePoint[]>([])
@@ -125,8 +124,6 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
         year, no change, or the P/E ratio, where neither direction is clearly better. Fiscal years as reported by the
         company, so the period end differs between companies. Market cap is estimated. N/A: not available in the dataset.
       </p>
-
-      <PeersCard company={company} companies={companies} fiscalYear={DEFAULT_FISCAL_YEAR} />
 
       <h2>Financial statements</h2>
       <div className="chart-grid">

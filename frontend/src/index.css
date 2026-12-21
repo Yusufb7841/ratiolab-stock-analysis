@@ -1420,20 +1420,3 @@ section > .stat-tiles + .panel {
   margin: -4px 0 12px;
 }
 
-/* Peers card on the company page: the company itself is highlighted with a light accent tint */
-.peers-wrap {
-  overflow-x: auto;
-}
-
-.peers-table tbody tr.peer-self td {
-  background: var(--accent-soft);
-}
-
-.peers-table tbody tr.peer-self td:first-child {
-  border-radius: 8px 0 0 8px;
-}
-
-.peers-table tbody tr.peer-self td:last-child {
-  border-radius: 0 8px 8px 0;
-}
-
