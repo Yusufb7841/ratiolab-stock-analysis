@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 import type { AppContext } from '../appContext.ts'
 import CompaniesTable from '../components/CompaniesTable.tsx'
+import EmptyState from '../components/EmptyState.tsx'
 import SearchBox from '../components/SearchBox.tsx'
 import SectorSelect from '../components/SectorSelect.tsx'
 import YearSelect from '../components/YearSelect.tsx'
@@ -21,6 +22,9 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
   const [params, setParams] = useSearchParams()
   const update = (name: string, value: string | null) =>
     setParams((current) => withParam(current, name, value), { replace: true })
+  // Search and sector back to "all" in one step (two separate updates could overwrite each other)
+  const clearFilters = () =>
+    setParams((current) => withParam(withParam(current, 'q', null), 'sector', null), { replace: true })
   const fiscalYear = readYear(params)
   const search = params.get('q') ?? ''
   const sector = params.get('sector') ?? ''
@@ -63,12 +67,31 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
         </p>
       )}
       {visibleCompanies.length === 0 && onlyWatched && (
-        <p className="empty">
-          Your watchlist is empty. Click ☆ next to a company on the <Link to="/companies">Companies</Link> page or on
-          a company page.
-        </p>
+        <EmptyState
+          picture="watchlist"
+          title="Your watchlist is empty"
+          actions={
+            <Link to="/companies" className="state-button">
+              Browse companies
+            </Link>
+          }
+        >
+          Click ☆ next to a company in the list or on its page, and it is collected here.
+        </EmptyState>
       )}
-      {visibleCompanies.length === 0 && !onlyWatched && <p className="empty">No company matches your search.</p>}
+      {visibleCompanies.length === 0 && !onlyWatched && (
+        <EmptyState
+          picture="search"
+          title="No company matches"
+          actions={
+            <button type="button" className="state-button" onClick={clearFilters}>
+              Show all companies
+            </button>
+          }
+        >
+          Try another name or ticker, or another sector.
+        </EmptyState>
+      )}
       {visibleCompanies.length > 0 && (
         <CompaniesTable
           companies={visibleCompanies}
@@ -79,7 +102,10 @@ function CompaniesPage({ onlyWatched = false }: CompaniesPageProps) {
           onToggleWatch={toggleWatch}
         />
       )}
-      <p className="footnote">Market cap is estimated. N/A: not available in the dataset.</p>
+      {/* only below the table: it explains its columns */}
+      {visibleCompanies.length > 0 && (
+        <p className="footnote">Market cap is estimated. N/A: not available in the dataset.</p>
+      )}
     </section>
   )
 }

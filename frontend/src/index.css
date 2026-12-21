@@ -342,16 +342,6 @@ h2 {
   border-radius: 8px;
 }
 
-.empty {
-  margin: 0;
-  padding: 32px 16px;
-  text-align: center;
-  color: var(--muted);
-  background: var(--surface);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-}
-
 /* A white card around a table */
 .table-wrap {
   overflow-x: auto;
@@ -2111,5 +2101,121 @@ section > .stat-tiles + .panel {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* Empty states: a small drawing, a title, a sentence and the next step */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* the whole page (not found): no card, more room above */
+.empty-state.page {
+  padding-top: 72px;
+  background: none;
+  box-shadow: none;
+}
+
+.empty-state h1,
+.empty-state h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.empty-state.page h1 {
+  font-size: 24px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* links that look like the buttons */
+.empty-actions a {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.empty-picture {
+  width: 140px;
+  height: 112px;
+  margin-bottom: 8px;
+  animation: pop-in 360ms var(--ease-out) backwards;
+}
+
+/* a stronger tint than --accent-soft, so the circle also shows on the grey page (not found) */
+.empty-bg {
+  fill: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}
+
+.empty-card {
+  fill: var(--surface);
+  stroke: color-mix(in oklab, var(--accent) 25%, var(--surface));
+  stroke-width: 1.5;
+}
+
+.empty-line,
+.empty-spark,
+.empty-text-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.empty-dashed {
+  stroke-dasharray: 3 4;
+}
+
+.empty-text-line {
+  stroke: color-mix(in oklab, var(--muted) 30%, var(--surface));
+  stroke-width: 4;
+}
+
+.empty-lens {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.empty-spark {
+  stroke: var(--star);
+  stroke-width: 2;
+}
+
+.empty-dot {
+  fill: color-mix(in oklab, var(--accent) 45%, var(--surface));
+}
+
+.empty-mark {
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-picture {
+    animation: none;
+  }
 }
 

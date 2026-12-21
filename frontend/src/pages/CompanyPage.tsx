@@ -4,6 +4,7 @@ import type { AppContext } from '../appContext.ts'
 import { fetchCompany, fetchFinancials, fetchPrices, NotFoundError } from '../api.ts'
 import ChangeLabel from '../components/ChangeLabel.tsx'
 import CompanySkeleton from '../components/CompanySkeleton.tsx'
+import EmptyState from '../components/EmptyState.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
@@ -70,12 +71,18 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
   }
   if (notFound) {
     return (
-      <section>
-        <h1>Company not found</h1>
-        <p>
-          There is no company with the ticker {ticker}. <Link to="/companies">Go to the company list</Link>.
-        </p>
-      </section>
+      <EmptyState
+        picture="lost"
+        title="Company not found"
+        level={1}
+        actions={
+          <Link to="/companies" className="state-button">
+            Go to the company list
+          </Link>
+        }
+      >
+        There is no company with the ticker {ticker} in RatioLab.
+      </EmptyState>
     )
   }
   if (error || !company) {
