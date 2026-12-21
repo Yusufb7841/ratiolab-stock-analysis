@@ -396,6 +396,13 @@ h2 {
   background: var(--surface-2);
 }
 
+/* The row under the mouse gets a light blue tint, so it is easy to follow across the columns. :where() keeps this
+   rule weak on purpose: cells with their own colour (the Compare lanes) keep it. No transition: it follows the mouse. */
+:where(.table tbody tr:hover) > td,
+:where(.table tbody tr:hover) > th {
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+}
+
 .table tbody tr:last-child td,
 .table tbody tr:last-child th {
   border-bottom: 0;
