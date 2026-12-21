@@ -1,13 +1,14 @@
 import type { EChartsOption } from 'echarts'
 import { useState } from 'react'
 import { cssColor } from '../colors.ts'
-import { formatDate } from '../format.ts'
-import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesInRange, type PriceRange } from '../prices.ts'
+import { formatDate, formatPrice } from '../format.ts'
+import { changeSinceStart, DEFAULT_PRICE_RANGE, priceChange, pricesForTable, pricesInRange, type PriceRange } from '../prices.ts'
 import { priceTooltipHtml } from '../tooltip.ts'
 import type { PricePoint } from '../types.ts'
 import ChangeLabel from './ChangeLabel.tsx'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import ChartOrTable from './ChartOrTable.tsx'
 import RangeButtons from './RangeButtons.tsx'
 
 interface PriceChartProps {
@@ -83,7 +84,15 @@ function PriceChart({ prices }: PriceChartProps) {
         </div>
         <RangeButtons value={range} onChange={setRange} />
       </div>
-      <Chart key={theme} option={chartOption} height={300} />
+      <ChartOrTable
+        chart={<Chart key={theme} option={chartOption} height={300} />}
+        caption="Closing price and change since the first day of the range"
+        columns={[{ label: 'Date' }, { label: 'Close', numeric: true }, { label: 'Change since start', numeric: true }]}
+        rows={pricesForTable(changeSinceStart(visiblePrices)).map((point) => ({
+          key: point.date,
+          cells: [formatDate(point.date), formatPrice(point.close), <ChangeLabel key="change" change={point.change} />],
+        }))}
+      />
       <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )

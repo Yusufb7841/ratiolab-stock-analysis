@@ -1437,3 +1437,32 @@ section > .stat-tiles + .panel {
   border-radius: 0 8px 8px 0;
 }
 
+/* Chart shown as a table (ChartOrTable): long tables scroll inside the card, the header stays visible */
+.chart-table-wrap {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+/* The small "Show as table / Show as chart" button under a chart */
+.view-toggle {
+  margin-top: 8px;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.view-toggle:hover {
+  text-decoration: underline;
+}
+

@@ -1,9 +1,11 @@
 import type { EChartsOption } from 'echarts'
+import { Link } from 'react-router'
 import { cssColor } from '../colors.ts'
 import { formatMetric, formatMetricAxis, type Metric } from '../metrics.ts'
 import type { RankedCompany } from '../rankings.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import ChartOrTable from './ChartOrTable.tsx'
 
 interface RankingChartProps {
   metric: Metric
@@ -57,10 +59,27 @@ function RankingChart({ metric, ranked, onSelect }: RankingChartProps) {
   }
 
   return (
-    <Chart key={theme}
-      option={chartOption}
-      height={ranked.length * BAR_ROW_HEIGHT + 40}
-      onClick={(dataIndex) => onSelect(ranked[dataIndex].company.ticker)}
+    <ChartOrTable
+      chart={
+        <Chart
+          key={theme}
+          option={chartOption}
+          height={ranked.length * BAR_ROW_HEIGHT + 40}
+          onClick={(dataIndex) => onSelect(ranked[dataIndex].company.ticker)}
+        />
+      }
+      caption={`${metric.label} by company, in ranking order`}
+      columns={[{ label: 'Rank', numeric: true }, { label: 'Company' }, { label: metric.label, numeric: true }]}
+      rows={ranked.map((entry, index) => ({
+        key: entry.company.ticker,
+        cells: [
+          index + 1,
+          <Link key="name" to={`/companies/${entry.company.ticker}`}>
+            {entry.company.name}
+          </Link>,
+          formatMetric(metric.kind, entry.value),
+        ],
+      }))}
     />
   )
 }

@@ -2,12 +2,14 @@ import type { EChartsOption } from 'echarts'
 import { useEffect, useState } from 'react'
 import { fetchPrices } from '../api.ts'
 import { cssColor } from '../colors.ts'
-import { formatDate, formatPercent, formatPercentAxis } from '../format.ts'
-import { changeSinceStart, pricesInRange, type PriceRange } from '../prices.ts'
+import { formatDate, formatPercent, formatPercentAxis, formatPrice } from '../format.ts'
+import { changeSinceStart, pricesForTable, pricesInRange, type PriceRange } from '../prices.ts'
 import { comparisonTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import ChangeLabel from './ChangeLabel.tsx'
+import ChartOrTable from './ChartOrTable.tsx'
 import RangeButtons from './RangeButtons.tsx'
 import { ErrorState } from './PageState.tsx'
 
@@ -135,7 +137,32 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
         </div>
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
-      {prices ? <Chart key={theme} option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
+      {prices ? (
+        <ChartOrTable
+          chart={<Chart key={theme} option={chartOption} height={CHART_HEIGHT} />}
+          caption="Change since the first day of the range and closing price, per company"
+          columns={[{ label: 'Date' }, ...lines.map((line) => ({ label: line.company.name, numeric: true }))]}
+          rows={pricesForTable(lines[0]?.points ?? []).map((day) => ({
+            key: day.date,
+            // all companies have the same trading days, so each finds its value for this date
+            cells: [
+              formatDate(day.date),
+              ...lines.map((line) => {
+                const point = line.points.find((p) => p.date === day.date)
+                return point ? (
+                  <span key={line.company.ticker}>
+                    <ChangeLabel change={point.change} /> ({formatPrice(point.close)})
+                  </span>
+                ) : (
+                  'N/A'
+                )
+              }),
+            ],
+          }))}
+        />
+      ) : (
+        <div style={{ height: CHART_HEIGHT }} />
+      )}
       <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )

@@ -5,6 +5,8 @@ import { formatChange, formatMoney } from '../format.ts'
 import { marketMapTooltipHtml } from '../tooltip.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import ChangeLabel from './ChangeLabel.tsx'
+import ChartOrTable from './ChartOrTable.tsx'
 
 interface MarketMapProps {
   sectors: MapSector[]
@@ -123,13 +125,33 @@ function MarketMap({ sectors, year, onSelect }: MarketMapProps) {
   }
 
   return (
-    <Chart key={theme}
-      option={chartOption}
-      height={460}
-      onClick={(_dataIndex, _seriesIndex, name) => {
-        // Only company boxes open a page; a click on a sector header does nothing.
-        if (boxesByTicker.has(name)) onSelect(name)
-      }}
+    <ChartOrTable
+      chart={
+        <Chart
+          key={theme}
+          option={chartOption}
+          height={460}
+          onClick={(_dataIndex, _seriesIndex, name) => {
+            // Only company boxes open a page; a click on a sector header does nothing.
+            if (boxesByTicker.has(name)) onSelect(name)
+          }}
+        />
+      }
+      caption={`Market cap FY${year} and price change ${year} by company`}
+      columns={[{ label: 'Company' }, { label: 'Sector' }, { label: `Market cap FY${year}`, numeric: true }, { label: `Price change ${year}`, numeric: true }]}
+      // the largest company first, like the biggest box in the map
+      rows={sectors
+        .flatMap((sector) => sector.companies)
+        .sort((a, b) => b.marketCap - a.marketCap)
+        .map((box) => ({
+          key: box.company.ticker,
+          cells: [
+            box.company.name,
+            box.company.sector,
+            formatMoney(box.marketCap),
+            box.change === null ? 'N/A' : <ChangeLabel key="change" change={box.change} />,
+          ],
+        }))}
     />
   )
 }
