@@ -114,13 +114,15 @@ const NAV_GROUPS = [
 interface SidebarProps {
   /** How many companies are on the watchlist; shown next to "Watchlist" when it is not 0 */
   watchCount: number
+  /** How often the watchlist changed during this visit; each change makes the number bump once */
+  watchChanges: number
   theme: Theme
   onToggleTheme: () => void
   /** Opens the intro slides again */
   onShowIntro: () => void
 }
 
-function Sidebar({ watchCount, theme, onToggleTheme, onShowIntro }: SidebarProps) {
+function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand-row">
@@ -144,7 +146,11 @@ function Sidebar({ watchCount, theme, onToggleTheme, onShowIntro }: SidebarProps
                 {link.icon}
                 {link.label}
                 {link.to === '/watchlist' && watchCount > 0 && (
-                  <span className="nav-count" aria-label={`${watchCount} companies`}>
+                  <span
+                    key={watchChanges}
+                    className={watchChanges > 0 ? 'nav-count bump' : 'nav-count'}
+                    aria-label={`${watchCount} companies`}
+                  >
                     {watchCount}
                   </span>
                 )}

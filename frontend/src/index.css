@@ -1272,6 +1272,59 @@ section > .stat-tiles + .panel {
   transform: scale(0.94);
 }
 
+/* Star feedback: the star pops with a fading ring when a company is added (the key in WatchButton restarts it) */
+.star-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.star-icon.pop {
+  animation: star-press 420ms var(--ease-out);
+}
+
+.star-icon.pop::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--star);
+  border-radius: 50%;
+  opacity: 0;
+  animation: star-ring 500ms ease-out;
+}
+
+@keyframes star-press {
+  from {
+    transform: scale(0.6);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes star-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* … and the number next to "Watchlist" in the sidebar bumps in the star colour */
+.nav-count.bump {
+  animation: count-bump 450ms var(--ease-out);
+}
+
+@keyframes count-bump {
+  30% {
+    color: var(--surface);
+    background: var(--star);
+    transform: scale(1.3);
+  }
+}
+
 /* The button with text on the company page */
 .watch-button.large {
   padding: 7px 14px;
@@ -2043,7 +2096,10 @@ section > .stat-tiles + .panel {
   .intro[open],
   .intro::backdrop,
   .intro *,
-  .intro-button:active {
+  .intro-button:active,
+  .star-icon.pop,
+  .star-icon.pop::after,
+  .nav-count.bump {
     animation: none !important;
     transform: none;
   }

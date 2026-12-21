@@ -26,6 +26,9 @@ function App() {
   // Read the saved list once, when the app starts (a function as initial value runs only on the first render)
   const [watchlist, setWatchlist] = useState<string[]>(loadWatchlist)
 
+  // How often the list was changed during this visit: the sidebar number bumps on every change, but not at the start (0)
+  const [watchChanges, setWatchChanges] = useState(0)
+
   // Save the list whenever it has changed
   useEffect(() => {
     saveWatchlist(watchlist)
@@ -35,6 +38,7 @@ function App() {
   // the same old list and the second would undo the first (found in the click check).
   function toggleWatch(ticker: string) {
     setWatchlist((current) => toggleTicker(current, ticker))
+    setWatchChanges((count) => count + 1)
   }
 
   // The theme the script in index.html already set before the page was drawn
@@ -61,6 +65,7 @@ function App() {
     <div className="app">
       <Sidebar
         watchCount={watchlist.length}
+        watchChanges={watchChanges}
         theme={theme}
         onToggleTheme={toggleTheme}
         onShowIntro={() => setIntroOpen(true)}
