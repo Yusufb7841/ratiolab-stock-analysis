@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { ViewTransition, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { formatDate } from '../format.ts'
 import { LAST_TRADING_DAY } from '../prices.ts'
@@ -88,6 +88,19 @@ const ICONS = {
   ),
 }
 
+/**
+ * The blue background of the open page's link. Only the open link has one, always with the view-transition name
+ * "nav-pill": on a page change React finds that name on the old and on the new link, and the browser glides the
+ * background from one to the other ("share"). Nothing else animates with it ("none").
+ */
+function NavPill() {
+  return (
+    <ViewTransition name="nav-pill" default="none" share="nav-slide">
+      <span className="nav-pill" aria-hidden="true" />
+    </ViewTransition>
+  )
+}
+
 // The pages in the sidebar, in groups. Each later slice adds its page here.
 const NAV_GROUPS = [
   {
@@ -144,16 +157,22 @@ function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }
                 "end" for the dashboard: every page is below "/", but only "/" itself should highlight it. */}
             {group.links.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.to === '/'} className="nav-link">
-                {link.icon}
-                {link.label}
-                {link.to === '/watchlist' && watchCount > 0 && (
-                  <span
-                    key={watchChanges}
-                    className={watchChanges > 0 ? 'nav-count bump' : 'nav-count'}
-                    aria-label={`${watchCount} companies`}
-                  >
-                    {watchCount}
-                  </span>
+                {/* NavLink tells its content whether its page is open */}
+                {({ isActive }) => (
+                  <>
+                    {isActive && <NavPill />}
+                    {link.icon}
+                    {link.label}
+                    {link.to === '/watchlist' && watchCount > 0 && (
+                      <span
+                        key={watchChanges}
+                        className={watchChanges > 0 ? 'nav-count bump' : 'nav-count'}
+                        aria-label={`${watchCount} companies`}
+                      >
+                        {watchCount}
+                      </span>
+                    )}
+                  </>
                 )}
               </NavLink>
             ))}
@@ -165,8 +184,13 @@ function Sidebar({ watchCount, watchChanges, theme, onToggleTheme, onShowIntro }
         {/* So nobody takes the 2016 prices for today's prices */}
         <p className="data-note">Data as of {formatDate(LAST_TRADING_DAY)}</p>
         <NavLink to="/about" className="nav-link">
-          {ICONS.about}
-          About Data
+          {({ isActive }) => (
+            <>
+              {isActive && <NavPill />}
+              {ICONS.about}
+              About Data
+            </>
+          )}
         </NavLink>
         <button
           type="button"
