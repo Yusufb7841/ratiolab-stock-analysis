@@ -90,6 +90,8 @@ function DashboardPage() {
             entries={largestCompanies(companies, year)}
             renderValue={(value) => formatMoney(value)}
             barColor={() => 'var(--accent)'}
+            // only this list: Microsoft can be in both lists, and a glide name must be unique on the page
+            glide
           />
           <TopList
             title="Best price change"

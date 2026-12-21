@@ -2264,6 +2264,11 @@ section > .stat-tiles + .panel {
   animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+::view-transition-group(.company-glide) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 /* "Reduce motion": the new state at once, also for the view transitions */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),

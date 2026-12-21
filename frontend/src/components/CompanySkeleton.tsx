@@ -2,17 +2,24 @@
  * Shown while a company page loads: grey shapes in the layout of the page (badge and name, four tiles, the price card,
  * the first metric rows), so nothing jumps when the data arrives. Screen readers hear "Loading the company…".
  */
-function CompanySkeleton() {
+interface CompanySkeletonProps {
+  /** false when the page already shows the real header (name and badge are known from the company list) */
+  withHead?: boolean
+}
+
+function CompanySkeleton({ withHead = true }: CompanySkeletonProps) {
   return (
     <section className="skeleton-page" role="status">
       <span className="visually-hidden">Loading the company…</span>
-      <div className="skeleton-head" aria-hidden="true">
-        <span className="skeleton skeleton-badge" />
-        <div>
-          <span className="skeleton skeleton-line" style={{ width: 220, height: 24 }} />
-          <span className="skeleton skeleton-line" style={{ width: 300 }} />
+      {withHead && (
+        <div className="skeleton-head" aria-hidden="true">
+          <span className="skeleton skeleton-badge" />
+          <div>
+            <span className="skeleton skeleton-line" style={{ width: 220, height: 24 }} />
+            <span className="skeleton skeleton-line" style={{ width: 300 }} />
+          </div>
         </div>
-      </div>
+      )}
       <div className="stat-tiles" aria-hidden="true">
         {[0, 1, 2, 3].map((tile) => (
           <div key={tile} className="stat-tile">

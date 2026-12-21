@@ -6,6 +6,8 @@ import ChangeLabel from '../components/ChangeLabel.tsx'
 import CompanySkeleton from '../components/CompanySkeleton.tsx'
 import EmptyState from '../components/EmptyState.tsx'
 import CompanyBadge from '../components/CompanyBadge.tsx'
+import CompanyGlide from '../components/CompanyGlide.tsx'
+import GlideLink from '../components/GlideLink.tsx'
 import FinancialChart from '../components/FinancialChart.tsx'
 import MetricsTable from '../components/MetricsTable.tsx'
 import PriceChart from '../components/PriceChart.tsx'
@@ -30,7 +32,8 @@ interface CompanyDetailsProps {
 }
 
 function CompanyDetails({ ticker }: CompanyDetailsProps) {
-  const { watchlist, toggleWatch } = useOutletContext<AppContext>()
+  const { companies, watchlist, toggleWatch } = useOutletContext<AppContext>()
+  const known = companies?.find((entry) => entry.ticker === ticker) ?? null
   const [company, setCompany] = useState<Company | null>(null)
   const [financialYears, setFinancialYears] = useState<FinancialYear[]>([])
   const [prices, setPrices] = useState<PricePoint[]>([])
@@ -66,9 +69,6 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
     }
   }, [ticker])
 
-  if (loading) {
-    return <CompanySkeleton />
-  }
   if (notFound) {
     return (
       <EmptyState
@@ -85,61 +85,84 @@ function CompanyDetails({ ticker }: CompanyDetailsProps) {
       </EmptyState>
     )
   }
-  if (error || !company) {
+  if (!loading && (error || !company)) {
     return <ErrorState what="The company" detail={error ?? 'No data'} />
+  }
+  // Name, sector and badge are already known from the company list, so the header is shown at once; only the rest
+  // waits for the details. (The header has to be there right away for the badge to glide in from the list.)
+  const head = company ?? known
+  if (!head) {
+    return <CompanySkeleton />
   }
 
   return (
     <section>
       <p className="back-link">
-        <Link to="/companies">← Companies</Link>
+        <GlideLink to="/companies">← Companies</GlideLink>
       </p>
-      <div className="company-head">
-        <div className="company-identity">
+      <CompanyHead company={head} watched={watchlist.includes(head.ticker)} onToggleWatch={toggleWatch} />
+      {loading || !company ? (
+        <CompanySkeleton withHead={false} />
+      ) : (
+        <>
+          <CompanyTiles financialYears={financialYears} prices={prices} />
+          <PriceChart prices={prices} />
+
+          <h2>Metrics by fiscal year</h2>
+          <MetricsTable company={company} financialYears={financialYears} />
+          <p className="footnote">
+            Colours compare each value with the company's previous fiscal year: green = changed for the better, red = for the
+            worse (for the same company over time, growth counts as better, and a fall for debt-to-equity). Grey: the first
+            year, no change, or the P/E ratio, where neither direction is clearly better. Fiscal years as reported by the
+            company, so the period end differs between companies. Market cap is estimated. N/A: not available in the dataset.
+          </p>
+
+          <h2>Financial statements</h2>
+          <div className="chart-grid">
+            {STATEMENTS.map((statement) => (
+              <FinancialChart key={statement.title} statement={statement} financialYears={financialYears} />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+interface CompanyHeadProps {
+  company: Company
+  watched: boolean
+  onToggleWatch: (ticker: string) => void
+}
+
+/** Badge, name, sector and the two actions. Badge and name glide in from the list the company was opened from. */
+function CompanyHead({ company, watched, onToggleWatch }: CompanyHeadProps) {
+  return (
+    <div className="company-head">
+      <div className="company-identity">
+        <CompanyGlide ticker={company.ticker} part="badge">
           <CompanyBadge ticker={company.ticker} sector={company.sector} large />
-          <div>
+        </CompanyGlide>
+        <div>
+          <CompanyGlide ticker={company.ticker} part="name">
             <h1 className="company-title">
               {company.name} <span className="ticker">{company.ticker}</span>
             </h1>
-            <p className="muted company-meta">
-              {company.sector}
-              {company.subIndustry && ` · ${company.subIndustry}`}
-            </p>
-          </div>
-        </div>
-        <div className="head-actions">
-          {/* Opens Compare with this company in the first column (the address carries the choice) */}
-          <Link to={`/compare?c=${company.ticker}`} className="action-link">
-            Compare
-          </Link>
-          <WatchButton
-            ticker={company.ticker}
-            watched={watchlist.includes(company.ticker)}
-            onToggle={toggleWatch}
-            large
-          />
+          </CompanyGlide>
+          <p className="muted company-meta">
+            {company.sector}
+            {company.subIndustry && ` · ${company.subIndustry}`}
+          </p>
         </div>
       </div>
-
-      <CompanyTiles financialYears={financialYears} prices={prices} />
-      <PriceChart prices={prices} />
-
-      <h2>Metrics by fiscal year</h2>
-      <MetricsTable company={company} financialYears={financialYears} />
-      <p className="footnote">
-        Colours compare each value with the company's previous fiscal year: green = changed for the better, red = for the
-        worse (for the same company over time, growth counts as better, and a fall for debt-to-equity). Grey: the first
-        year, no change, or the P/E ratio, where neither direction is clearly better. Fiscal years as reported by the
-        company, so the period end differs between companies. Market cap is estimated. N/A: not available in the dataset.
-      </p>
-
-      <h2>Financial statements</h2>
-      <div className="chart-grid">
-        {STATEMENTS.map((statement) => (
-          <FinancialChart key={statement.title} statement={statement} financialYears={financialYears} />
-        ))}
+      <div className="head-actions">
+        {/* Opens Compare with this company in the first column (the address carries the choice) */}
+        <Link to={`/compare?c=${company.ticker}`} className="action-link">
+          Compare
+        </Link>
+        <WatchButton ticker={company.ticker} watched={watched} onToggle={onToggleWatch} large />
       </div>
-    </section>
+    </div>
   )
 }
 

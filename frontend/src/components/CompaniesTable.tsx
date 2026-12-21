@@ -1,9 +1,10 @@
-import { Link } from 'react-router'
 import type { Sort, SortKey } from '../companyList.ts'
 import { formatMetric, getMetric, metricValue, type MetricKey } from '../metrics.ts'
 import { priceChangeIn, yearPrices } from '../prices.ts'
 import type { CompanySummary } from '../types.ts'
 import CompanyBadge from './CompanyBadge.tsx'
+import CompanyGlide from './CompanyGlide.tsx'
+import GlideLink from './GlideLink.tsx'
 import SortableHeader from './SortableHeader.tsx'
 import Sparkline from './Sparkline.tsx'
 import WatchButton from './WatchButton.tsx'
@@ -51,11 +52,15 @@ function CompaniesTable({ companies, fiscalYear, sort, onSort, watchlist, onTogg
               </td>
               <td>
                 <div className="company-with-badge">
-                  <CompanyBadge ticker={company.ticker} sector={company.sector} />
+                  <CompanyGlide ticker={company.ticker} part="badge">
+                    <CompanyBadge ticker={company.ticker} sector={company.sector} />
+                  </CompanyGlide>
                   <div className="company-cell">
-                    <Link to={`/companies/${company.ticker}`} className="company-link">
-                      {company.name}
-                    </Link>
+                    <CompanyGlide ticker={company.ticker} part="name">
+                      <GlideLink to={`/companies/${company.ticker}`} className="company-link">
+                        {company.name}
+                      </GlideLink>
+                    </CompanyGlide>
                     {/* Ticker and sector under the name: a separate sector column made the table too wide */}
                     <span className="ticker">
                       {company.ticker} · {company.sector}
