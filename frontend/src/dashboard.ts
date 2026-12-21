@@ -16,10 +16,10 @@ export type ChangeShade = 'neg-strong' | 'neg-light' | 'pos-light' | 'pos-strong
 
 /** The CSS colour of each shade */
 export const SHADE_COLORS: Record<ChangeShade, string> = {
-  'neg-strong': '--neg',
+  'neg-strong': '--map-neg',
   'neg-light': '--neg-light',
   'pos-light': '--pos-light',
-  'pos-strong': '--pos',
+  'pos-strong': '--map-pos',
 }
 
 /** The shade of a box: dark for a change of 10 % or more, light for a smaller one; exactly 0 counts as a rise. */

@@ -23,6 +23,9 @@
      so every box also shows ▲/▼ and the signed percentage. */
   --pos-light: #75e0a7;
   --neg-light: #fda29b;
+  /* The strong shades of the market map; in light mode the same as the green and red text */
+  --map-pos: #067647;
+  --map-neg: #b42318;
   /* Bar colours in this fixed order. Checked with a palette validator on white: contrast >= 3:1,
      distinguishable with colour blindness (worst pair ΔE 13.8, target >= 8). */
   --c1: #2952e3;
@@ -44,8 +47,10 @@
 /* Dark theme: the same variables with dark values. Everything that uses var(--…) switches by itself; the tints
    (pills, lanes, badges) are mixed from --surface, so they turn dark too. The chart and sector colours --c1–--c4 keep
    their hues and were checked again on the dark surface with the palette validator (colour-blind separation ΔE 10.5,
-   normal vision 16.3, contrast ≥ 3:1); the light versions failed there. In the market map the strong shades are bright
-   and the light shades deep, so "stronger colour = bigger change" still holds on the dark background. */
+   normal vision 16.3, contrast ≥ 3:1); the light versions failed there. In the market map the strong shades are brighter
+   and the light shades deep, so "stronger colour = bigger change" still holds on the dark background. The strong map
+   shades are toned down from the green/red text colours (#4cae79, #cd7067), so the big boxes do not glare; dark text
+   on them stays readable (5.9:1 and 4.7:1) and they stay clearly apart from the deep shades (ΔE 20.5 and 16.4). */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0c111d;
@@ -63,6 +68,8 @@
   --neg: #f97066;
   --pos-light: #2a6b4d;
   --neg-light: #9c3a33;
+  --map-pos: #4cae79;
+  --map-neg: #cd7067;
   --c1: #306ce2;
   --c2: #e0712c;
   --c3: #16b39a;
