@@ -9,6 +9,8 @@ RatioLab is a web application for fundamental stock analysis. It shows financial
 - **Company page:** price chart with time ranges, metrics for every fiscal year with the change against the previous year, statement charts, and for every value its calculation from the original data.
 - **Compare** up to three companies, **Rankings** by one metric, **Chart Explorer** with two freely chosen metrics.
 - **About the data:** source, licence, fiscal years per company, formulas and known limitations.
+- Every view (fiscal year, metrics, search, compared companies) is part of the address, so it survives a reload and can be bookmarked or shared.
+- A short intro on the first visit; the **?** next to the name shows it again.
 - Light and dark mode.
 
 ## Requirements
