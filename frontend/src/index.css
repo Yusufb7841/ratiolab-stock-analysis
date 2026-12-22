@@ -5,8 +5,11 @@
   --bg: #f2f4f7;
   --surface: #ffffff;
   --surface-2: #f7f8fa;
-  --border: #eaecf0;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
+  /* Lines between rows and list entries (1.3:1 on white); outlines of form controls are stronger (1.5:1) */
+  --border: #dfe2e8;
+  --border-strong: #d0d5dd;
+  /* A faint edge plus a soft shadow, so cards are outlined even on a bright screen */
+  --shadow: 0 0 0 1px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.05);
   /* A strong ease-out curve for interface motion: reacts at once, then settles */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --text: #101828;
@@ -20,6 +23,9 @@
      so every box also shows ▲/▼ and the signed percentage. */
   --pos-light: #75e0a7;
   --neg-light: #fda29b;
+  /* The strong shades of the market map; in light mode the same as the green and red text */
+  --map-pos: #067647;
+  --map-neg: #b42318;
   /* Bar colours in this fixed order. Checked with a palette validator on white: contrast >= 3:1,
      distinguishable with colour blindness (worst pair ΔE 13.8, target >= 8). */
   --c1: #2952e3;
@@ -41,15 +47,19 @@
 /* Dark theme: the same variables with dark values. Everything that uses var(--…) switches by itself; the tints
    (pills, lanes, badges) are mixed from --surface, so they turn dark too. The chart and sector colours --c1–--c4 keep
    their hues and were checked again on the dark surface with the palette validator (colour-blind separation ΔE 10.5,
-   normal vision 16.3, contrast ≥ 3:1); the light versions failed there. In the market map the strong shades are bright
-   and the light shades deep, so "stronger colour = bigger change" still holds on the dark background. */
+   normal vision 16.3, contrast ≥ 3:1); the light versions failed there. In the market map the strong shades are brighter
+   and the light shades deep, so "stronger colour = bigger change" still holds on the dark background. The strong map
+   shades are toned down from the green/red text colours (#4cae79, #cd7067), so the big boxes do not glare; dark text
+   on them stays readable (5.9:1 and 4.7:1) and they stay clearly apart from the deep shades (ΔE 20.5 and 16.4). */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0c111d;
-  --surface: #161b26;
-  --surface-2: #1f2633;
+  /* Cards a step lighter than the page (1.16:1); shadows hardly show on dark, so cards also get a thin edge below */
+  --surface: #1a202d;
+  --surface-2: #222937;
   --border: #2a303c;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
+  --border-strong: #3b4352;
+  --shadow: 0 0 0 1px #2f3644, 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
   --text: #f5f5f6;
   --muted: #a3a7ae;
   --accent: #7b96ff;
@@ -58,6 +68,8 @@
   --neg: #f97066;
   --pos-light: #2a6b4d;
   --neg-light: #9c3a33;
+  --map-pos: #4cae79;
+  --map-neg: #cd7067;
   --c1: #306ce2;
   --c2: #e0712c;
   --c3: #16b39a;
@@ -98,7 +110,7 @@ h2 {
 .sidebar {
   position: sticky;
   top: 0;
-  /* a column, so the About Data link can sit at the bottom */
+  /* a column, so About the data and the theme switch can sit at the bottom */
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -119,6 +131,56 @@ h2 {
   text-decoration: none;
 }
 
+/* The name with the small "?" for the intro at its right */
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-row .brand {
+  padding-bottom: 4px;
+}
+
+.intro-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease,
+    transform 120ms var(--ease-out);
+}
+
+.intro-button:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.intro-button:active {
+  transform: scale(0.92);
+}
+
+/* the first group (Dashboard) has no heading: a little room below the name instead */
+.nav-section:first-child {
+  margin-top: 10px;
+}
+
 .nav-group {
   margin: 16px 12px 6px;
   font-size: 11px;
@@ -129,6 +191,9 @@ h2 {
 }
 
 .nav-link {
+  /* relative + isolation: the blue background of the open page (.nav-pill) lies behind the icon and text */
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -147,21 +212,45 @@ h2 {
   height: 18px;
 }
 
-/* About Data and the theme button: pushed to the bottom of the sidebar */
+/* About the data and the theme switch: pushed to the bottom of the sidebar */
 .sidebar-foot {
   margin-top: auto;
 }
 
-/* The theme button looks like the links above it */
-.theme-toggle {
-  width: 100%;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  background: none;
-  border: 0;
-  cursor: pointer;
+/* "About the data" with its date as a second, smaller line */
+.about-link {
+  padding-block: 6px;
+}
+
+.nav-text {
+  display: grid;
+  line-height: 1.3;
+}
+
+.nav-sub {
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Light | Dark: a button group across the width of the sidebar, small icons next to the words */
+/* two classes, so this wins over the general .segmented rule further down (inline-grid) */
+.segmented.theme-switch {
+  display: grid;
+  margin: 8px 4px 0;
+}
+
+.theme-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.theme-switch .nav-icon {
+  width: 15px;
+  height: 15px;
 }
 
 /* The number of companies on the watchlist, at the right end of its link */
@@ -186,7 +275,15 @@ h2 {
 .nav-link.active {
   font-weight: 600;
   color: var(--accent);
+}
+
+/* The background of the open page's link (NavPill); it glides to the next page's link */
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--accent-soft);
+  border-radius: 8px;
 }
 
 .app-main {
@@ -234,8 +331,12 @@ h2 {
     margin-top: 0;
   }
 
-  .theme-toggle {
-    width: auto;
+  .nav-sub {
+    display: none;
+  }
+
+  .segmented.theme-switch {
+    margin: 0;
   }
 
   .app-main {
@@ -258,11 +359,35 @@ h2 {
   margin-bottom: 16px;
 }
 
+/* The page title on the left and its controls on the right, aligned at the bottom; when both do not fit in one row,
+   the controls move below the title. A row with a search box always gets a full row of its own. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  flex: 1 1 280px;
+}
+
+.page-title .page-intro,
+.page-head .controls {
+  margin-bottom: 0;
+}
+
+.page-head .controls:has(.grow) {
+  flex-basis: 100%;
+}
+
 .control {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -281,18 +406,8 @@ h2 {
   font-weight: 400;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-}
-
-.empty {
-  margin: 0;
-  padding: 32px 16px;
-  text-align: center;
-  color: var(--muted);
-  background: var(--surface);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
 }
 
 /* A white card around a table */
@@ -317,7 +432,7 @@ h2 {
 }
 
 .table th {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -331,6 +446,13 @@ h2 {
 .table thead th {
   vertical-align: bottom;
   background: var(--surface-2);
+}
+
+/* The row under the mouse gets a light blue tint, so it is easy to follow across the columns. :where() keeps this
+   rule weak on purpose: cells with their own colour (the Compare lanes) keep it. No transition: it follows the mouse. */
+:where(.table tbody tr:hover) > td,
+:where(.table tbody tr:hover) > th {
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface));
 }
 
 .table tbody tr:last-child td,
@@ -372,7 +494,7 @@ h2 {
 /* Company name with the ticker below it */
 .company-cell .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .company-link:hover {
@@ -488,25 +610,14 @@ h2 {
 /* A small hint under a metric name, e.g. "lower is better" */
 .metric-hint {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
-/* Compare page: three company dropdowns of equal width and the year in one row; stacked on narrow screens */
-.compare-controls {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-}
-
-@media (max-width: 700px) {
-  .compare-controls {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Compare: every company is a lane in its colour (--company-color), with small gaps between the lanes */
+/* Compare: every company is a lane in its colour (--company-color). The same 6 px everywhere: between the columns and
+   on the outer edges (border-spacing left and right, the padding top and bottom), in the header and in every card. */
 .lanes .table-wrap {
-  padding: 0 6px;
+  padding: 6px 0;
 }
 
 .lanes .table {
@@ -539,13 +650,71 @@ h2 {
   border-top: 3px solid var(--company-color);
 }
 
-.lanes thead .company-link {
+/* The company picker in a lane header: the name is shown, a real <select> lies invisibly on top of it */
+.lane-picker {
+  position: relative;
+  display: block;
+}
+
+.lane-name {
+  display: block;
   font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lane-caret {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.lane-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lane-picker:hover .lane-name {
+  color: var(--accent);
+}
+
+/* The invisible select still gets the keyboard focus: show it on the name */
+.lane-picker:has(select:focus-visible) .lane-name {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lanes thead .lane-link {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.lanes thead .lane-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* The optional third column while it is empty: no colour, a dashed top line, a muted "+ Add a company" */
+.lanes .lane.lane-empty {
+  background: color-mix(in oklab, var(--muted) 4%, var(--surface));
+}
+
+.lanes thead .lane.lane-empty {
+  border-top-style: dashed;
+  border-top-color: var(--border);
+}
+
+.lanes thead .lane-empty .lane-name {
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .lanes thead .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -778,7 +947,7 @@ h2 {
 
 .calc-source {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -847,7 +1016,8 @@ h2 {
 /* Cards one below the other in a page section (e.g. the two charts on Compare) keep a gap between them */
 section > .panel + .panel,
 section > .footnote + .panel,
-section > .stat-tiles + .panel {
+section > .stat-tiles + .panel,
+section > .metric-cards + .panel {
   margin-top: 24px;
 }
 
@@ -883,7 +1053,7 @@ section > .stat-tiles + .panel {
 /* Tooltips of the price charts: a small grey date, then compact rows with the numbers in aligned columns */
 .tooltip-date {
   margin-bottom: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -942,18 +1112,49 @@ section > .stat-tiles + .panel {
   border-radius: 2px;
 }
 
-/* Buttons that work like tabs, e.g. the time ranges. aria-pressed marks the selected one. */
+/* Buttons that work like tabs, e.g. the time ranges. aria-pressed marks the selected one.
+   A grid with equal columns: every button is as wide as the widest, so the highlight moves in whole button widths. */
 .segmented {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 2px;
   padding: 3px;
-  background: var(--bg);
-  border-radius: 10px;
+  /* the same look as the search box and the dropdowns: white, outlined, 36 px high, 8 px corners */
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
+/* The white highlight (SegmentThumb): one button wide, moved by --index button widths (plus the 2 px gaps).
+   A percentage in translateX is a share of the element's own width, so 100% = one button. */
+.segment-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px - (var(--count) - 1) * 2px) / var(--count));
+  /* selected = light blue with blue text, like the open page in the sidebar */
+  background: var(--accent-soft);
+  border-radius: 6px;
+  transform: translateX(calc(var(--index) * (100% + 2px)));
+  transition: transform 240ms var(--ease-out);
+}
+
+/* "Reduce motion": the highlight jumps (only the transition is switched off; its transform is its position) */
+@media (prefers-reduced-motion: reduce) {
+  .segment-thumb {
+    transition: none;
+  }
+}
+
+/* above the highlight */
 .segmented button {
+  position: relative;
+  z-index: 1;
   min-width: 44px;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 10px;
   font: inherit;
   font-size: 13px;
@@ -961,7 +1162,7 @@ section > .stat-tiles + .panel {
   color: var(--muted);
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -971,8 +1172,6 @@ section > .stat-tiles + .panel {
 
 .segmented button[aria-pressed='true'] {
   color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
 }
 
 /* Rankings: the chart and the explanation of the metric side by side; stacked on narrow screens */
@@ -993,17 +1192,12 @@ section > .stat-tiles + .panel {
   font-size: 14px;
 }
 
-/* Toggle buttons on the grey page (not inside a white box) need a slightly darker background to be seen */
-.controls .segmented {
-  background: var(--border);
-}
-
 /* A group of buttons inside the row of controls, with a small label above like the dropdowns */
 .control-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1060,7 +1254,7 @@ section > .stat-tiles + .panel {
   height: 24px;
   border-radius: 50%;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1074,7 +1268,7 @@ section > .stat-tiles + .panel {
 
 .top-name .ticker {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -1166,6 +1360,59 @@ section > .stat-tiles + .panel {
 
 .watch-button:active {
   transform: scale(0.94);
+}
+
+/* Star feedback: the star pops with a fading ring when a company is added (the key in WatchButton restarts it) */
+.star-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.star-icon.pop {
+  animation: star-press 420ms var(--ease-out);
+}
+
+.star-icon.pop::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--star);
+  border-radius: 50%;
+  opacity: 0;
+  animation: star-ring 500ms ease-out;
+}
+
+@keyframes star-press {
+  from {
+    transform: scale(0.6);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes star-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* … and the number next to "Watchlist" in the sidebar bumps in the star colour */
+.nav-count.bump {
+  animation: count-bump 450ms var(--ease-out);
+}
+
+@keyframes count-bump {
+  30% {
+    color: var(--surface);
+    background: var(--star);
+    transform: scale(1.3);
+  }
 }
 
 /* The button with text on the company page */
@@ -1271,5 +1518,874 @@ section > .stat-tiles + .panel {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* Loading and error states (PageState.tsx): a card like the empty states, the same on every page */
+.state-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 20px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.state-card p {
+  margin: 0 0 4px;
+}
+
+.error-state {
+  justify-content: space-between;
+  color: var(--text);
+  box-shadow: var(--shadow), inset 4px 0 0 var(--neg);
+}
+
+.state-title {
+  font-weight: 600;
+  color: var(--neg);
+}
+
+.state-detail {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.state-button {
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--surface);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+
+.state-button:active {
+  transform: scale(0.97);
+}
+
+/* A small turning circle while loading; without movement for "reduce motion" */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* A secondary action next to the watchlist button or above a list, e.g. "Compare" */
+.head-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.action-link {
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.action-link:hover {
+  background: var(--accent-soft);
+}
+
+.list-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 12px;
+}
+
+/* Loading skeleton of the company page: grey shapes with a soft light running across them */
+.skeleton-page > * + * {
+  margin-top: 16px;
+}
+
+.skeleton-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  /* a grey mixed from the text colour, so the shapes show on white cards, on the grey page and in dark mode */
+  background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--muted) 12%, var(--surface)) 0%,
+      color-mix(in oklab, var(--muted) 5%, var(--surface)) 50%,
+      color-mix(in oklab, var(--muted) 12%, var(--surface)) 100%
+    )
+    0 0 / 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.skeleton-line {
+  height: 12px;
+  margin: 6px 0;
+}
+
+.skeleton-block {
+  margin-top: 12px;
+}
+
+.skeleton-rows .skeleton-line + .skeleton-line {
+  margin-top: 14px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Smoother interaction: every page fades in briefly (short, because pages change often) … */
+.page-enter {
+  animation: page-in 180ms var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* … and buttons answer a press with a slight shrink */
+.segmented button,
+.action-link,
+.info-close {
+  transition: transform 120ms var(--ease-out), background-color 120ms ease, color 120ms ease;
+}
+
+.segmented button:active,
+.action-link:active,
+.info-close:active {
+  transform: scale(0.97);
+}
+
+.nav-link {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+/* "Reduce motion" in the system settings: no fade, no shrink */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+
+  .segmented button:active,
+  .action-link:active,
+  .info-close:active,
+  .watch-button:active,
+  .state-button:active {
+    transform: none;
+  }
+}
+
+/* Intro slides: a native <dialog> opened with showModal(); the browser dims and blurs the page behind (::backdrop) */
+.intro {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgb(16 24 40 / 0.28);
+  overflow: hidden;
+}
+
+.intro[open] {
+  animation: intro-in 280ms var(--ease-out);
+}
+
+/* a fixed colour: the backdrop does not see the page's colour variables in every browser */
+.intro::backdrop {
+  background: rgb(16 24 40 / 0.4);
+  backdrop-filter: blur(4px);
+  animation: fade-in 280ms ease-out;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The picture area keeps its tinted background; only its content moves when the slide changes */
+.intro-picture {
+  display: grid;
+  height: 230px;
+  padding: 24px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--accent) 14%, var(--surface)),
+    color-mix(in oklab, var(--accent) 4%, var(--surface))
+  );
+}
+
+.intro-picture > .intro-anim {
+  display: grid;
+  place-items: center;
+}
+
+.intro-anim.forward {
+  animation: slide-from-right 260ms var(--ease-out);
+}
+
+.intro-anim.back {
+  animation: slide-from-left 260ms var(--ease-out);
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.intro-body {
+  padding: 22px 28px 0;
+}
+
+.intro-body h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+/* room for three lines on every slide, so the buttons below do not jump */
+.intro-body p {
+  min-height: 4.5em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px 24px;
+}
+
+.intro-dots {
+  display: flex;
+}
+
+/* the button is 20 px tall to click easily; the visible dot is drawn inside it */
+.intro-dot {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.intro-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: color-mix(in oklab, var(--muted) 30%, var(--surface));
+  border-radius: 999px;
+  transition:
+    width 220ms var(--ease-out),
+    background-color 220ms ease;
+}
+
+.intro-dot[aria-current]::before {
+  width: 22px;
+  background: var(--accent);
+}
+
+.intro-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.intro-back,
+.intro-skip {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.intro-back {
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.intro-back:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.intro-skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 12px;
+  font-size: 13px;
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  border-radius: 999px;
+}
+
+.intro-skip:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* Small entrance animations inside the pictures ("backwards": hidden until their delay has passed) */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+/* Slide 1: the mark and the facts */
+.intro-hero {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.intro-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 76px;
+  height: 76px;
+  padding: 17px;
+  background: var(--accent);
+  border-radius: 20px;
+  box-shadow: 0 10px 24px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.intro-logo span {
+  width: 10px;
+  background: #fff;
+  border-radius: 3px;
+  transform-origin: bottom;
+  animation: bar-grow 500ms var(--ease-out) backwards;
+}
+
+.intro-logo span:nth-child(1) {
+  height: 40%;
+}
+
+.intro-logo span:nth-child(2) {
+  height: 70%;
+}
+
+.intro-logo span:nth-child(3) {
+  height: 100%;
+}
+
+.intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-facts li {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  animation: pop-in 320ms var(--ease-out) backwards;
+}
+
+.intro-facts strong {
+  color: var(--text);
+}
+
+/* Slide 2: the small market map */
+.intro-map {
+  display: flex;
+  gap: 3px;
+  /* narrower than the dialog, so it keeps clear of the "Skip" button */
+  width: 100%;
+  max-width: 380px;
+  height: 172px;
+}
+
+.intro-map-column {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 0;
+  gap: 3px;
+  min-width: 0;
+}
+
+.intro-map-box {
+  position: relative;
+  flex-basis: 0;
+  min-height: 0;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 4px;
+  animation: pop-in 300ms var(--ease-out) backwards;
+}
+
+/* "Click here": a mouse pointer with a ring that pulses three times */
+.intro-click {
+  position: absolute;
+  top: 55%;
+  left: 55%;
+}
+
+.intro-cursor {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgb(16 24 40 / 0.3));
+  animation: pop-in 400ms var(--ease-out) 600ms backwards;
+}
+
+.intro-ring {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 1.4s ease-out 1s 3;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Slide 3: a clicked value and its calculation card */
+.intro-calc {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.intro-calc-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.intro-calc-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.intro-calc-value {
+  position: relative;
+}
+
+/* the pointer's tip at the bottom edge of the value, so the number stays readable */
+.intro-calc-value .intro-click {
+  top: 85%;
+  left: 75%;
+}
+
+.intro-calc-value .intro-ring {
+  border-color: var(--accent);
+}
+
+.intro-calc-card {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.14);
+  transform-origin: top right;
+  animation: pop-in 320ms var(--ease-out) backwards;
+}
+
+.intro-calc-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.intro-calc-card .intro-calc-numbers {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slide 4: three lanes in the Compare colours */
+.intro-compare {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.intro-lanes {
+  display: flex;
+  gap: 12px;
+  height: 160px;
+}
+
+.intro-lane {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 6px;
+  width: 84px;
+  padding: 10px 8px 8px;
+  background: var(--surface);
+  border-top: 3px solid var(--company-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.intro-lane-head {
+  position: relative;
+}
+
+.intro-star {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--star);
+  animation: star-pop 420ms var(--ease-out) backwards;
+}
+
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+
+.intro-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 22px;
+}
+
+.intro-bar {
+  width: 100%;
+  background: var(--company-color);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: bar-grow 500ms var(--ease-out) backwards;
+}
+
+.intro-lane-value {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-caption {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* "Reduce motion": the intro appears and changes slides without any movement */
+@media (prefers-reduced-motion: reduce) {
+  .intro[open],
+  .intro::backdrop,
+  .intro *,
+  .intro-button:active,
+  .star-icon.pop,
+  .star-icon.pop::after,
+  .nav-count.bump {
+    animation: none !important;
+    transform: none;
+  }
+}
+
+/* Theme switch: the browser's own cross-fade is turned off, because the new theme is revealed by a growing circle
+   from the theme button instead (revealTheme in theme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Empty states: a small drawing, a title, a sentence and the next step */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* the whole page (not found): no card, more room above */
+.empty-state.page {
+  padding-top: 72px;
+  background: none;
+  box-shadow: none;
+}
+
+.empty-state h1,
+.empty-state h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.empty-state.page h1 {
+  font-size: 24px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* links that look like the buttons */
+.empty-actions a {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.empty-picture {
+  width: 140px;
+  height: 112px;
+  margin-bottom: 8px;
+  animation: pop-in 360ms var(--ease-out) backwards;
+}
+
+/* a stronger tint than --accent-soft, so the circle also shows on the grey page (not found) */
+.empty-bg {
+  fill: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}
+
+.empty-card {
+  fill: var(--surface);
+  stroke: color-mix(in oklab, var(--accent) 25%, var(--surface));
+  stroke-width: 1.5;
+}
+
+.empty-line,
+.empty-spark,
+.empty-text-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.empty-dashed {
+  stroke-dasharray: 3 4;
+}
+
+.empty-text-line {
+  stroke: color-mix(in oklab, var(--muted) 30%, var(--surface));
+  stroke-width: 4;
+}
+
+.empty-lens {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.empty-spark {
+  stroke: var(--star);
+  stroke-width: 2;
+}
+
+.empty-dot {
+  fill: color-mix(in oklab, var(--accent) 45%, var(--surface));
+}
+
+.empty-mark {
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-picture {
+    animation: none;
+  }
+}
+
+/* React's view transitions (<ViewTransition>): the classes say how a named element moves.
+   The browser glides each element from its old place and size to the new one; here only duration and curve are set. */
+::view-transition-group(.nav-slide) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+::view-transition-group(.company-glide) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Watchlist: the removed row fades out to the left, the rows below glide up */
+::view-transition-old(.row-exit) {
+  animation: row-out 200ms ease-out both;
+}
+
+::view-transition-group(.row-move) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes row-out {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+/* "Reduce motion": the new state at once, also for the view transitions */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The small ⓘ next to a title (InfoTip): opens a short note instead of a footnote under the chart */
+.info-tip {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  vertical-align: -5px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.info-tip svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.info-tip:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.info-tip-note {
+  display: block;
+  margin-top: 6px;
 }
 

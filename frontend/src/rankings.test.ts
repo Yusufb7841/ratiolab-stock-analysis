@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { METRICS } from './metrics.ts'
-import { rankCompanies } from './rankings.ts'
+import { axisStart, rankCompanies } from './rankings.ts'
 import { company, year } from './testData.ts'
 
 // Real FY2015 net margins; revenue growth FY2013 is N/A for companies whose data starts in FY2013
@@ -62,3 +62,20 @@ describe('metric explanations', () => {
     }
   })
 })
+
+describe('axis start of the ranking chart', () => {
+  it('starts at 0 when no value is negative', () => {
+    expect(axisStart([0.228, 0.02, 0])).toBe(0)
+  })
+
+  it('starts at a round value below the lowest negative one', () => {
+    // revenue growth FY2015: Merck −6.5 % … Apple +27.9 % → −10 %
+    expect(axisStart([-0.065, 0.279])).toBeCloseTo(-0.1)
+  })
+
+  it('leaves at least an eighth of the range, so the label does not crowd the 0', () => {
+    // −0.9 % alone would give −1 %, right next to 0 %; an eighth of 28.8 % is 3.6 % → −5 %
+    expect(axisStart([-0.009, 0.279])).toBeCloseTo(-0.05)
+  })
+})
+

@@ -1,39 +1,25 @@
-import { useEffect, useState } from 'react'
-import { fetchCompanies } from '../api.ts'
+import { useOutletContext } from 'react-router'
+import type { AppContext } from '../appContext.ts'
 import { fiscalYearsOf } from '../companyList.ts'
 import { formatDate } from '../format.ts'
 import { METRICS } from '../metrics.ts'
-import type { CompanySummary } from '../types.ts'
+import { ErrorState } from '../components/PageState.tsx'
 
 /**
  * Where the numbers come from and what they cannot tell you. Mostly text; the fiscal-year table is built from the API
  * and the formulas come from metrics.ts, so this page can never disagree with the rest of the app.
  */
 function AboutPage() {
-  const [companies, setCompanies] = useState<CompanySummary[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    // Ignore the answer if the page was closed before it arrived.
-    let ignore = false
-    fetchCompanies()
-      .then((data) => {
-        if (!ignore) setCompanies(data)
-      })
-      .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : 'Unknown error')
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
+  // The list is loaded once by App; until it arrives, the table simply stays empty
+  const { companies: loaded, companiesError: error } = useOutletContext<AppContext>()
+  const companies = loaded ?? []
 
   const years = fiscalYearsOf(companies)
   const byName = [...companies].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
     <section className="about">
-      <h1>About Data</h1>
+      <h1>About the data</h1>
       <p className="page-intro">Where the numbers come from and what they cannot tell you.</p>
 
       <div className="panel">
@@ -45,17 +31,17 @@ function AboutPage() {
             kaggle.com/datasets/dgawlik/nyse
           </a>
           ). It contains daily prices from 4 Jan 2010 to 30 Dec 2016 and annual financial statements for fiscal years
-          2012–2016. RatioLab imports the original CSV files once at startup and shows ten of the companies.
+          2012–2016. RatioLab imports the original CSV files once at startup and shows {companies.length || 'some'} of the companies.
         </p>
       </div>
 
       <div className="panel">
         <h2 className="panel-title">Fiscal years per company</h2>
         <p className="panel-subtitle muted">
-          The last day of each fiscal year. FY2013–FY2015 exist for all ten companies, so those can be chosen on the
+          The last day of each fiscal year. FY2013–FY2015 exist for every company, so those can be chosen on the
           other pages.
         </p>
-        {error && <p className="error">The companies could not be loaded. {error}</p>}
+        {error && <ErrorState what="The companies" detail={error} />}
         {companies.length > 0 && (
           <div className="table-wrap">
             <table className="table">
@@ -146,7 +132,7 @@ function AboutPage() {
             in FY2013 (close to zero, so its P/E is 7,733).
           </li>
           <li>
-            The ten companies were chosen to be well known, to come from four sectors and to have clean data. This is
+            The companies were chosen to be well known, to come from different sectors and to have clean data. This is
             neither an investment recommendation nor a rating of the companies.
           </li>
           <li>The watchlist is saved in this browser only; another browser or computer starts with an empty list.</li>

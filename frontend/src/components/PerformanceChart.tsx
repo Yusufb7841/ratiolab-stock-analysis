@@ -8,7 +8,9 @@ import { comparisonTooltipHtml } from '../tooltip.ts'
 import type { CompanySummary, PricePoint } from '../types.ts'
 import { useTheme } from '../appContext.ts'
 import Chart from './Chart.tsx'
+import InfoTip from './InfoTip.tsx'
 import RangeButtons from './RangeButtons.tsx'
+import { ErrorState } from './PageState.tsx'
 
 interface PerformanceChartProps {
   /** The picked companies in dropdown order; their line has the colour of their lane (blue, orange, teal) */
@@ -52,7 +54,7 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
   }, [tickers])
 
   if (error) {
-    return <p className="error">The prices could not be loaded. {error}</p>
+    return <ErrorState what="The prices" detail={error} />
   }
 
   const lines = prices
@@ -127,7 +129,10 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
     <div className="panel">
       <div className="chart-header">
         <div>
-          <h2 className="panel-title">Price performance</h2>
+          <h2 className="panel-title">
+            Price performance
+            <InfoTip title="About the prices" notes={['Split-adjusted closing prices, dividends not included.']} />
+          </h2>
           <p className="panel-subtitle muted">
             {startDate ? `Change since ${formatDate(startDate)}` : 'Loading prices…'}
           </p>
@@ -135,7 +140,6 @@ function PerformanceChart({ companies, range, onRangeChange }: PerformanceChartP
         <RangeButtons value={range} onChange={onRangeChange} />
       </div>
       {prices ? <Chart key={theme} option={chartOption} height={CHART_HEIGHT} /> : <div style={{ height: CHART_HEIGHT }} />}
-      <p className="footnote">Split-adjusted closing prices, dividends not included.</p>
     </div>
   )
 }
