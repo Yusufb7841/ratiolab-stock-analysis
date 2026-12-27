@@ -1,9 +1,12 @@
 package com.ratiolab.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toList;
+
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
@@ -35,28 +38,22 @@ public class CompanyService {
     }
 
     /**
-     * All companies sorted by ticker, each with its weekly closes and price change per year and its fiscal years.
-     * Three queries in total: companies, fiscal years and the last price of each week.
+     * All companies sorted by ticker, each with its fiscal years, weekly closes and price change per year.
+     * Three queries for the whole list, however many companies there are; the rows are matched by company id here.
      */
     @Transactional(readOnly = true)
     public List<CompanySummaryDto> getCompanies() {
-        List<Company> allCompanies = companyRepository.findAllByOrderByTickerAsc();
+        List<Company> companies = companyRepository.findAllByOrderByTickerAsc();
+        Map<Long, List<FinancialYear>> yearsByCompanyId = financialYearRepository.findAllByOrderByFiscalYearAsc().stream()
+                .collect(groupingBy(year -> year.getCompany().getId()));
+        Map<Long, List<StockPrice>> weekEndsByCompanyId = stockPriceRepository.findLastPriceOfEachWeek().stream()
+                .collect(groupingBy(price -> price.getCompany().getId()));
 
-        Map<Long, List<FinancialYearDto>> yearsByCompanyId = new HashMap<>();
-        for (FinancialYear year : financialYearRepository.findAllByOrderByFiscalYearAsc()) {
-            yearsByCompanyId.computeIfAbsent(year.getCompany().getId(), id -> new ArrayList<>())
-                    .add(FinancialYearDto.from(year));
-        }
-
-        Map<Long, Map<Integer, List<Double>>> weeklyClosesByCompanyId = weeklyClosesByCompanyId();
-
-        List<CompanySummaryDto> companies = new ArrayList<>();
-        for (Company company : allCompanies) {
-            List<FinancialYearDto> years = yearsByCompanyId.getOrDefault(company.getId(), List.of());
-            Map<Integer, List<Double>> weeklyCloses = weeklyClosesByCompanyId.getOrDefault(company.getId(), Map.of());
-            companies.add(CompanySummaryDto.from(company, weeklyCloses, priceChanges(weeklyCloses), years));
-        }
-        return companies;
+        return companies.stream()
+                .map(company -> toSummary(company,
+                        yearsByCompanyId.getOrDefault(company.getId(), List.of()),
+                        weekEndsByCompanyId.getOrDefault(company.getId(), List.of())))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -82,32 +79,28 @@ public class CompanyService {
                 .toList();
     }
 
-    /**
-     * The split-adjusted close on the last trading day of every week, by company id and calendar year (sorted by year).
-     * The last value of a year is the close on its last trading day.
-     */
-    private Map<Long, Map<Integer, List<Double>>> weeklyClosesByCompanyId() {
-        Map<Long, Map<Integer, List<Double>>> closes = new HashMap<>();
-        for (StockPrice weekEnd : stockPriceRepository.findLastPriceOfEachWeek()) {
-            closes.computeIfAbsent(weekEnd.getCompany().getId(), id -> new TreeMap<>())
-                    .computeIfAbsent(weekEnd.getTradeDate().getYear(), year -> new ArrayList<>())
-                    .add(weekEnd.getClosePrice());
-        }
-        return closes;
+    /** One entry of the company list, built from the rows of this company. */
+    private static CompanySummaryDto toSummary(Company company, List<FinancialYear> years, List<StockPrice> weekEnds) {
+        // calendar year → its weekly closes; the last one is the close on the last trading day of the year
+        SortedMap<Integer, List<Double>> weeklyCloses = weekEnds.stream()
+                .collect(groupingBy(price -> price.getTradeDate().getYear(), TreeMap::new,
+                        mapping(StockPrice::getClosePrice, toList())));
+        return CompanySummaryDto.from(company, weeklyCloses, priceChanges(weeklyCloses),
+                years.stream().map(FinancialYearDto::from).toList());
     }
 
     /**
-     * The price change in each calendar year, calculated from the weekly closes: the close on the last trading day of
-     * the year / the one of the year before − 1, e.g. 0.145 for +14.5 %. The first year has no change (no year before).
+     * The price change in each calendar year: last close of the year / last close of the year before − 1,
+     * e.g. 0.145 for +14.5 %. The first year has no change (no year before).
      */
-    private static Map<Integer, Double> priceChanges(Map<Integer, List<Double>> weeklyCloses) {
+    private static Map<Integer, Double> priceChanges(SortedMap<Integer, List<Double>> weeklyCloses) {
         Map<Integer, Double> changes = new TreeMap<>();
-        for (Map.Entry<Integer, List<Double>> year : weeklyCloses.entrySet()) {
-            List<Double> yearBefore = weeklyCloses.get(year.getKey() - 1);
-            if (yearBefore != null) {
-                changes.put(year.getKey(), year.getValue().getLast() / yearBefore.getLast() - 1);
+        weeklyCloses.forEach((year, closes) -> {
+            List<Double> closesBefore = weeklyCloses.get(year - 1);
+            if (closesBefore != null) {
+                changes.put(year, closes.getLast() / closesBefore.getLast() - 1);
             }
-        }
+        });
         return changes;
     }
 
