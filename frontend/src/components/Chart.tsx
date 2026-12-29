@@ -42,6 +42,12 @@ function Chart({ option, height, onClick, animateChanges = false }: ChartProps) 
     }
   }, [])
 
+  // Fit the drawing to a new height, e.g. a ranking with 2 instead of 10 companies. ECharts does not notice a new size
+  // by itself. Stands before the next effect, so the new option is already drawn in the new size.
+  useEffect(() => {
+    chartRef.current?.resize()
+  }, [height])
+
   // Draw again whenever the option changes, e.g. after a click on another time range.
   // No animation by default: ECharts would otherwise morph the old chart into the new one, and the in-between
   // shapes show values that never existed (seen as stray lines in the price chart).
